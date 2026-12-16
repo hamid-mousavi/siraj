@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <radialGradient id="sirajGlow" cx="50%" cy="54%" r="48%">
+      <stop offset="0%" stop-color="#fde68a" stop-opacity="0.38" />
+      <stop offset="60%" stop-color="#f59e0b" stop-opacity="0.1" />
+      <stop offset="100%" stop-color="#0f172a" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="sirajGold" x1="18" y1="13" x2="46" y2="55" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#fde68a" />
+      <stop offset="50%" stop-color="#f59e0b" />
+      <stop offset="100%" stop-color="#d97706" />
+    </linearGradient>
+    <linearGradient id="sirajFlame" x1="32" y1="25" x2="32" y2="43" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#fef3c7" />
+      <stop offset="55%" stop-color="#fbbf24" />
+      <stop offset="100%" stop-color="#f59e0b" />
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="#0f172a" />
+  <circle cx="32" cy="34" r="26" fill="url(#sirajGlow)" />
+  <circle cx="32" cy="33" r="21.5" stroke="#f59e0b" stroke-opacity="0.22" stroke-width="1.2" />
+  <path
+    d="M32 5 V8.5 M13.5 13.5 L16.5 16.5 M50.5 13.5 L47.5 16.5 M7.5 32 H11.5 M52.5 32 H56.5 M14 46.5 L17 43.5 M50 46.5 L47 43.5"
+    stroke="#fde68a"
+    stroke-width="2"
+    stroke-linecap="round"
+    stroke-opacity="0.82"
+  />
+  <circle cx="32" cy="11.5" r="2" stroke="#fde68a" stroke-width="1.6" />
+  <path
+    d="M21 23 C23 16.8, 28.5 14.3, 32 13.3 C35.5 14.3, 41 16.8, 43 23 Z"
+    fill="url(#sirajGold)"
+    stroke="#fde68a"
+    stroke-width="1.2"
+    stroke-linejoin="round"
+  />
+  <path
+    d="M20.5 23 H43.5 L40.5 43.5 C39.8 46.8, 36.2 49, 32 49.5 C27.8 49, 24.2 46.8, 23.5 43.5 Z"
+    fill="#090d16"
+    stroke="url(#sirajGold)"
+    stroke-width="2.1"
+    stroke-linejoin="round"
+  />
+  <path
+    d="M27.5 23.5 V46.5 M36.5 23.5 V46.5"
+    stroke="#f59e0b"
+    stroke-opacity="0.28"
+    stroke-width="1.1"
+  />
+  <path
+    d="M32 25.5 C35.6 30.3, 37.2 34, 37.2 37.2 C37.2 40.4, 34.9 42.8, 32 42.8 C29.1 42.8, 26.8 40.4, 26.8 37.2 C26.8 34, 28.4 30.3, 32 25.5 Z"
+    fill="url(#sirajFlame)"
+  />
+  <path
+    d="M32 30.8 C33.9 33.7, 34.6 36, 34.6 37.8 C34.6 39.6, 33.4 41, 32 41 C30.6 41, 29.4 39.6, 29.4 37.8 C29.4 36, 30.1 33.7, 32 30.8 Z"
+    fill="#fef9c3"
+  />
+  <path
+    d="M25.5 49.5 H38.5 L36.5 53.5 H27.5 Z"
+    fill="#d97706"
+    stroke="#fde68a"
+    stroke-width="1.1"
+    stroke-linejoin="round"
+  />
+  <path
+    d="M22.5 55 H41.5"
+    stroke="#f59e0b"
+    stroke-width="2.2"
+    stroke-linecap="round"
+  />
+</svg>

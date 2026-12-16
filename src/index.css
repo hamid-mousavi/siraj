@@ -1,0 +1,136 @@
+@import "tailwindcss";
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    font-family: 'Vazirmatn', system-ui, -apple-system, sans-serif;
+  }
+}
+
+.font-arabic-quran {
+  font-family: 'Scheherazade New', 'Amiri', 'Traditional Arabic', serif;
+}
+
+.font-arabic-naskh {
+  font-family: 'Amiri', 'Scheherazade New', 'Traditional Arabic', serif;
+}
+
+.font-arabic-noto {
+  font-family: 'Noto Naskh Arabic', 'Amiri', 'Scheherazade New', serif;
+}
+
+.font-persian {
+  font-family: 'Vazirmatn', system-ui, sans-serif;
+}
+
+.projector-container {
+  container-type: size;
+}
+
+@keyframes slideFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes slideUpIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideZoomIn {
+  from {
+    opacity: 0;
+    transform: scale(0.955);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.anim-dur-fast {
+  --slide-anim-duration: 220ms;
+  --slide-stagger-delay: 70ms;
+}
+
+.anim-dur-normal {
+  --slide-anim-duration: 380ms;
+  --slide-stagger-delay: 130ms;
+}
+
+.anim-dur-slow {
+  --slide-anim-duration: 620ms;
+  --slide-stagger-delay: 220ms;
+}
+
+.animate-slide-fade {
+  animation: slideFadeIn var(--slide-anim-duration, 380ms) cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-slide-up {
+  animation: slideUpIn var(--slide-anim-duration, 380ms) cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-slide-zoom {
+  animation: slideZoomIn var(--slide-anim-duration, 380ms) cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-slide-stagger-ar {
+  animation: slideUpIn var(--slide-anim-duration, 380ms) cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-slide-stagger-fa {
+  animation: slideFadeIn var(--slide-anim-duration, 380ms) cubic-bezier(0.16, 1, 0.3, 1)
+    var(--slide-stagger-delay, 130ms) both;
+}
+
+@keyframes tickerScrollRtl {
+  0% {
+    transform: translate(-100%, -50%);
+  }
+  100% {
+    transform: translate(100cqw, -50%);
+  }
+}
+
+.animate-ticker-rtl {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  display: inline-block;
+  white-space: nowrap;
+  will-change: transform;
+  animation: tickerScrollRtl 24s linear infinite;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(15, 23, 42, 0.4);
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(100, 116, 139, 0.45);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.7);
+}
