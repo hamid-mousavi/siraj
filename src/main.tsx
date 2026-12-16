@@ -7,8 +7,8 @@ import App from './App.tsx'
 
 registerSW({
   immediate: true,
-  onRegisterError() {
-    // Ignore registration failure in restricted environments
+  onRegisterError(error) {
+    console.error('Service worker registration failed:', error)
   },
 })
 
