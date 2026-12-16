@@ -17,6 +17,7 @@ import {
   X,
 } from 'lucide-react'
 import { useMemo, useRef, useState } from 'react'
+import { ConfirmDialog } from '../common/ConfirmDialog'
 import { CATEGORY_LABELS } from '../../data/themes'
 import {
   deduplicateImportedDuas,
@@ -75,6 +76,8 @@ export function LibrarySidebar({
   const [selectedCategory, setSelectedCategory] = useState<'all' | DuaCategory>('all')
   const [importFeedback, setImportFeedback] = useState<string | null>(null)
   const [queueFeedback, setQueueFeedback] = useState<string | null>(null)
+  const [pendingDeleteDua, setPendingDeleteDua] = useState<Dua | null>(null)
+  const [confirmClearPlaylist, setConfirmClearPlaylist] = useState(false)
   const fileInputRef = useRef<HTMLInputElement | null>(null)
 
   const customDuasCount = useMemo(
@@ -391,7 +394,7 @@ export function LibrarySidebar({
                               title="حذف"
                               onClick={(event) => {
                                 event.stopPropagation()
-                                void deleteCustomDua(dua.id)
+                                setPendingDeleteDua(dua)
                               }}
                               className="rounded-md p-1 text-slate-500 hover:bg-rose-500/20 hover:text-rose-300"
                             >
@@ -494,7 +497,7 @@ export function LibrarySidebar({
             {playlist.length > 0 && (
               <button
                 type="button"
-                onClick={clearPlaylist}
+                onClick={() => setConfirmClearPlaylist(true)}
                 className="rounded-lg bg-slate-800 px-2 py-1 text-[10px] font-semibold text-rose-300 transition hover:bg-rose-500/20"
               >
                 پاک‌کردن صف
@@ -637,6 +640,28 @@ export function LibrarySidebar({
           )}
         </div>
       )}
+
+      <ConfirmDialog
+        open={Boolean(pendingDeleteDua)}
+        title="حذف دعای سفارشی"
+        message={`آیا از حذف «${pendingDeleteDua?.title ?? ''}» مطمئن هستید؟ این مورد برای همیشه حذف می‌شود و قابل بازگشت نیست.`}
+        confirmLabel="حذف"
+        onCancel={() => setPendingDeleteDua(null)}
+        onConfirm={() => {
+          if (pendingDeleteDua) {
+            void deleteCustomDua(pendingDeleteDua.id)
+          }
+        }}
+      />
+
+      <ConfirmDialog
+        open={confirmClearPlaylist}
+        title="پاک‌کردن صف مراسم"
+        message="همه موارد موجود در صف مراسم پاک می‌شوند. ادامه دهید؟"
+        confirmLabel="پاک کن"
+        onCancel={() => setConfirmClearPlaylist(false)}
+        onConfirm={clearPlaylist}
+      />
     </aside>
   )
 }

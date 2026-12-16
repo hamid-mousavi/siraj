@@ -1,4 +1,5 @@
 import type { Dua, DuaCategory, DuaLayoutMode, Verse } from '../types/dua'
+import { describeStorageError, emitStorageError } from './storageEvents'
 import { normalizeSearchText } from '../utils/textNormalize'
 
 const DB_NAME = 'mehrab-dua-db'
@@ -38,8 +39,8 @@ function readFallback(): Dua[] {
 function writeFallback(duas: Dua[]): void {
   try {
     localStorage.setItem(FALLBACK_KEY, JSON.stringify(duas))
-  } catch {
-    // Ignore quota errors in fallback
+  } catch (error) {
+    emitStorageError(describeStorageError(error))
   }
 }
 

@@ -23,6 +23,7 @@ import {
   removeCustomDua,
   saveCustomDua,
 } from '../services/duaDatabase'
+import { describeStorageError, emitStorageError } from '../services/storageEvents'
 import type {
   AnimationSpeed,
   ArabicFontFamily,
@@ -171,8 +172,8 @@ function loadSavedPlaylist(): PlaylistItem[] {
 function persistPlaylist(playlist: PlaylistItem[]): void {
   try {
     localStorage.setItem(PLAYLIST_KEY, JSON.stringify(playlist))
-  } catch {
-    // Ignore storage errors
+  } catch (error) {
+    emitStorageError(describeStorageError(error))
   }
 }
 
@@ -198,8 +199,8 @@ function loadSavedPresets(): CeremonyPreset[] {
 function persistPresets(presets: CeremonyPreset[]): void {
   try {
     localStorage.setItem(PRESETS_KEY, JSON.stringify(presets))
-  } catch {
-    // Ignore storage errors
+  } catch (error) {
+    emitStorageError(describeStorageError(error))
   }
 }
 
@@ -292,8 +293,8 @@ function persistSettings(state: PresentationState): void {
       assetsRevision: state.assetsRevision,
     }
     localStorage.setItem(SETTINGS_KEY, JSON.stringify(toSave))
-  } catch {
-    // Ignore storage errors
+  } catch (error) {
+    emitStorageError(describeStorageError(error))
   }
 }
 
@@ -928,7 +929,8 @@ export const usePresentationStore = create<PresentationStore>((set, get) => ({
       ...get().mediaAssets.slideBackgrounds,
       [key]: dataUrl,
     }
-    await saveSlideBackgroundsAsset(nextSlideBackgrounds)
+    const stored = await saveSlideBackgroundsAsset(nextSlideBackgrounds)
+    if (!stored) return
     set((state) => {
       const current = state.presentation.slideOverrides[key] ?? {}
       const merged = cleanSlideOverrideConfig({
@@ -1121,11 +1123,10 @@ export const usePresentationStore = create<PresentationStore>((set, get) => ({
       ? 'video'
       : 'image'
     const url = await saveMediaBlob(STANDBY_BG_BLOB_KEY, file)
+    if (!url) return
     set((state) => {
       const nextMediaUrls = { ...state.mediaAssets.mediaUrls }
-      if (url) {
-        nextMediaUrls[STANDBY_BG_BLOB_KEY] = url
-      }
+      nextMediaUrls[STANDBY_BG_BLOB_KEY] = url
       const nextPresentation: PresentationState = {
         ...state.presentation,
         standbyMediaBgKind: kind,
@@ -1197,11 +1198,10 @@ export const usePresentationStore = create<PresentationStore>((set, get) => ({
   uploadStandbyAudio: async (file) => {
     const cleanName = file.name.replace(/\.[^.]+$/, '').trim() || 'صوت انتظار'
     const url = await saveMediaBlob(STANDBY_AUDIO_BLOB_KEY, file)
+    if (!url) return
     set((state) => {
       const nextMediaUrls = { ...state.mediaAssets.mediaUrls }
-      if (url) {
-        nextMediaUrls[STANDBY_AUDIO_BLOB_KEY] = url
-      }
+      nextMediaUrls[STANDBY_AUDIO_BLOB_KEY] = url
       const nextPresentation: PresentationState = {
         ...state.presentation,
         standbyAudioName: cleanName,
@@ -1294,7 +1294,8 @@ export const usePresentationStore = create<PresentationStore>((set, get) => ({
     if (!url) return null
 
     const nextLibrary = [item, ...get().mediaAssets.mediaLibrary]
-    await saveMediaLibraryMeta(nextLibrary)
+    const metaStored = await saveMediaLibraryMeta(nextLibrary)
+    if (!metaStored) return null
     set((state) => {
       const nextPresentation: PresentationState = {
         ...state.presentation,
@@ -1839,7 +1840,8 @@ export const usePresentationStore = create<PresentationStore>((set, get) => ({
 
   uploadBackgroundImage: async (file) => {
     const dataUrl = await optimizeBackgroundImageFile(file)
-    await saveBackgroundAsset(dataUrl)
+    const stored = await saveBackgroundAsset(dataUrl)
+    if (!stored) return
     set((state) => {
       const nextPresentation: PresentationState = {
         ...state.presentation,
@@ -1918,7 +1920,8 @@ export const usePresentationStore = create<PresentationStore>((set, get) => ({
 
   uploadLogoImage: async (file) => {
     const dataUrl = await readFileAsDataUrl(file)
-    await saveLogoAsset(dataUrl)
+    const stored = await saveLogoAsset(dataUrl)
+    if (!stored) return
     set((state) => {
       const nextPresentation: PresentationState = {
         ...state.presentation,
@@ -1966,9 +1969,10 @@ export const usePresentationStore = create<PresentationStore>((set, get) => ({
         fontFamily: `MehrabCustomFont_${timestamp}`,
         dataUrl,
       }
-      await registerCustomFontFace(asset)
       const nextFonts = [...get().mediaAssets.customFonts, asset]
-      await saveCustomFontsAsset(nextFonts)
+      const stored = await saveCustomFontsAsset(nextFonts)
+      if (!stored) return null
+      await registerCustomFontFace(asset)
       set((state) => {
         const nextPresentation: PresentationState = {
           ...state.presentation,

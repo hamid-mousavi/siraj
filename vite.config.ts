@@ -8,7 +8,7 @@ export default defineConfig({
     react(),
     tailwindcss(),
     VitePWA({
-      registerType: 'autoUpdate',
+      registerType: 'prompt',
       includeAssets: [
         'favicon.svg',
         'icons.svg',
@@ -55,8 +55,10 @@ export default defineConfig({
         ],
       },
       workbox: {
+        // حالت prompt: سرویس‌ورکر جدید در حالت waiting می‌ماند و فقط با تأیید
+        // کاربر (بنر «به‌روزرسانی») فعال می‌شود تا وسط مراسم ریلود ناخواسته رخ ندهد.
         clientsClaim: true,
-        skipWaiting: true,
+        skipWaiting: false,
         cleanupOutdatedCaches: true,
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
         globPatterns: ['**/*.{js,css,html,ico,png,jpg,jpeg,webp,svg,woff,woff2,json,webmanifest}'],
