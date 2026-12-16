@@ -3,6 +3,7 @@ import type {
   MediaLibraryItem,
   StoredMediaAssets,
 } from '../types/dua'
+import { describeStorageError, emitStorageError } from './storageEvents'
 
 const ASSETS_DB_NAME = 'mehrab-assets-db'
 const ASSETS_DB_VERSION = 2
@@ -68,11 +69,21 @@ async function readAssetValue<T>(
   }
 }
 
+let lastStorageFailureAt = 0
+
+function reportStorageFailure(error: unknown): void {
+  // Coalesce bursts of failures (e.g. a multi-file upload) into one banner
+  const now = Date.now()
+  if (now - lastStorageFailureAt < 1500) return
+  lastStorageFailureAt = now
+  emitStorageError(describeStorageError(error))
+}
+
 async function writeAssetValue<T>(
   key: string,
   value: T,
   storeName = ASSETS_STORE_NAME,
-): Promise<void> {
+): Promise<boolean> {
   try {
     const db = await openAssetsDatabase()
     await new Promise<void>((resolve, reject) => {
@@ -85,9 +96,12 @@ async function writeAssetValue<T>(
       }
       tx.oncomplete = () => resolve()
       tx.onerror = () => reject(tx.error)
+      tx.onabort = () => reject(tx.error ?? new Error('transaction aborted'))
     })
-  } catch {
-    // Ignore IDB errors if storage is restricted
+    return true
+  } catch (error) {
+    reportStorageFailure(error)
+    return false
   }
 }
 
@@ -177,8 +191,10 @@ export async function loadAllMediaAssets(): Promise<StoredMediaAssets> {
   }
 }
 
-export async function saveMediaLibraryMeta(items: MediaLibraryItem[]): Promise<void> {
-  await writeAssetValue(MEDIA_LIBRARY_KEY, items)
+export async function saveMediaLibraryMeta(
+  items: MediaLibraryItem[],
+): Promise<boolean> {
+  return writeAssetValue(MEDIA_LIBRARY_KEY, items)
 }
 
 export async function saveMediaBlob(
@@ -197,7 +213,11 @@ export async function saveMediaBlob(
 
   const updatedAt = Date.now()
   const record: StoredBlobRecord = { blob, updatedAt }
-  await writeAssetValue(key, record, MEDIA_BLOBS_STORE)
+  const stored = await writeAssetValue(key, record, MEDIA_BLOBS_STORE)
+  if (!stored) {
+    // Do not expose an in-memory-only URL: it would look saved but vanish on reload
+    return null
+  }
 
   const existing = cachedBlobUrls.get(key)
   if (existing) {
@@ -208,22 +228,26 @@ export async function saveMediaBlob(
   return url
 }
 
-export async function saveBackgroundAsset(dataUrl: string | null): Promise<void> {
-  await writeAssetValue(BACKGROUND_KEY, dataUrl)
+export async function saveBackgroundAsset(
+  dataUrl: string | null,
+): Promise<boolean> {
+  return writeAssetValue(BACKGROUND_KEY, dataUrl)
 }
 
-export async function saveLogoAsset(dataUrl: string | null): Promise<void> {
-  await writeAssetValue(LOGO_KEY, dataUrl)
+export async function saveLogoAsset(dataUrl: string | null): Promise<boolean> {
+  return writeAssetValue(LOGO_KEY, dataUrl)
 }
 
-export async function saveCustomFontsAsset(fonts: CustomFontAsset[]): Promise<void> {
-  await writeAssetValue(FONTS_KEY, fonts)
+export async function saveCustomFontsAsset(
+  fonts: CustomFontAsset[],
+): Promise<boolean> {
+  return writeAssetValue(FONTS_KEY, fonts)
 }
 
 export async function saveSlideBackgroundsAsset(
   slideBackgrounds: Record<string, string>,
-): Promise<void> {
-  await writeAssetValue(SLIDE_BACKGROUNDS_KEY, slideBackgrounds)
+): Promise<boolean> {
+  return writeAssetValue(SLIDE_BACKGROUNDS_KEY, slideBackgrounds)
 }
 
 export async function savePresetMediaSnapshot(

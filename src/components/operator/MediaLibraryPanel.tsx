@@ -15,8 +15,10 @@ import {
   Upload,
   Volume2,
 } from 'lucide-react'
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { estimateStorageUsage } from '../../services/storageEvents'
 import { usePresentationStore } from '../../store/presentationStore'
+import { ConfirmDialog } from '../common/ConfirmDialog'
 import type {
   MediaBackdropStyle,
   MediaCaptionPosition,
@@ -65,7 +67,23 @@ export function MediaLibraryPanel() {
   const [expandedId, setExpandedId] = useState<string | null>(null)
   const [uploading, setUploading] = useState(false)
   const [queueFeedback, setQueueFeedback] = useState<string | null>(null)
+  const [uploadError, setUploadError] = useState<string | null>(null)
+  const [pendingDelete, setPendingDelete] = useState<{ id: string; name: string } | null>(null)
+  const [storageUsage, setStorageUsage] = useState<{ usage: number; quota: number } | null>(null)
   const fileInputRef = useRef<HTMLInputElement | null>(null)
+
+  const refreshStorageUsage = () => {
+    void estimateStorageUsage().then((next) => setStorageUsage(next))
+  }
+
+  useEffect(() => {
+    refreshStorageUsage()
+  }, [mediaLibrary.length])
+
+  const formatSize = (bytes: number): string => {
+    if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} کیلوبایت`
+    return `${(bytes / (1024 * 1024)).toFixed(1)} مگابایت`
+  }
 
   const filteredItems = useMemo(() => {
     if (filter === 'all') return mediaLibrary
@@ -76,13 +94,23 @@ export function MediaLibraryPanel() {
     const files = event.target.files
     if (!files || files.length === 0) return
     setUploading(true)
+    setUploadError(null)
     try {
+      let failedCount = 0
       for (const file of Array.from(files)) {
         const added = await addMediaLibraryFile(file)
         if (added) {
           setExpandedId(added.id)
+        } else {
+          failedCount += 1
         }
       }
+      if (failedCount > 0) {
+        setUploadError(
+          `${failedCount} فایل ذخیره نشد. ممکن است فضای مرورگر پر شده باشد یا فایل پشتیبانی نشود.`,
+        )
+      }
+      refreshStorageUsage()
     } finally {
       setUploading(false)
       event.target.value = ''
@@ -142,6 +170,20 @@ export function MediaLibraryPanel() {
       {queueFeedback && (
         <div className="mx-2.5 mt-2 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1.5 text-[11px] text-emerald-200">
           {queueFeedback}
+        </div>
+      )}
+
+      {uploadError && (
+        <div className="mx-2.5 mt-2 flex items-start justify-between gap-2 rounded-lg border border-rose-500/40 bg-rose-500/10 px-2.5 py-1.5 text-[11px] leading-5 text-rose-200">
+          <span>{uploadError}</span>
+          <button
+            type="button"
+            aria-label="بستن پیام"
+            onClick={() => setUploadError(null)}
+            className="shrink-0 text-rose-300/80 hover:text-white"
+          >
+            ✕
+          </button>
         </div>
       )}
 
@@ -340,7 +382,7 @@ export function MediaLibraryPanel() {
                   <button
                     type="button"
                     title="حذف از کتابخانه"
-                    onClick={() => void deleteMediaLibraryItem(item.id)}
+                    onClick={() => setPendingDelete({ id: item.id, name: item.name })}
                     className="rounded-lg border border-slate-800 bg-slate-900 p-1 text-slate-400 transition hover:border-rose-500/40 hover:bg-rose-500/15 hover:text-rose-300"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
@@ -664,6 +706,29 @@ export function MediaLibraryPanel() {
           })
         )}
       </div>
+
+      {storageUsage && (
+        <div className="border-t border-slate-800/80 px-3 py-1.5 text-[10px] text-slate-500">
+          فضای ذخیره‌سازی مرورگر: {formatSize(storageUsage.usage)}
+          {storageUsage.quota > 0
+            ? ` از ${formatSize(storageUsage.quota)}`
+            : ''}
+        </div>
+      )}
+
+      <ConfirmDialog
+        open={Boolean(pendingDelete)}
+        title="حذف فایل رسانه"
+        message={`آیا از حذف «${pendingDelete?.name ?? ''}» مطمئن هستید؟ این فایل از کتابخانه و مرورگر حذف می‌شود و قابل بازگشت نیست.`}
+        confirmLabel="حذف"
+        onCancel={() => setPendingDelete(null)}
+        onConfirm={() => {
+          if (pendingDelete) {
+            void deleteMediaLibraryItem(pendingDelete.id)
+            refreshStorageUsage()
+          }
+        }}
+      />
     </div>
   )
 }

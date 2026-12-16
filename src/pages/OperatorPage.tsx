@@ -28,6 +28,9 @@ import {
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { BrandLogo } from '../components/common/BrandLogo'
 import { OfflineIndicator, PWAInstallButton } from '../components/common/PWAStatusControls'
+import { PWAUpdateBanner } from '../components/common/PWAUpdateBanner'
+import { StorageErrorBanner } from '../components/common/StorageErrorBanner'
+import { WakeLockToggle } from '../components/common/WakeLockToggle'
 import { CustomDuaModal } from '../components/operator/CustomDuaModal'
 import { LibrarySidebar } from '../components/operator/LibrarySidebar'
 import { MediaLibraryPanel } from '../components/operator/MediaLibraryPanel'
@@ -35,6 +38,7 @@ import { PreviewPanel } from '../components/operator/PreviewPanel'
 import { VerseSequencer } from '../components/operator/VerseSequencer'
 import { useKeyboardNav } from '../hooks/useKeyboardNav'
 import { useOperatorSync } from '../hooks/useProjectorSync'
+import { requestPersistentStorage } from '../services/storageEvents'
 import { usePresentationStore } from '../store/presentationStore'
 import type { Dua } from '../types/dua'
 
@@ -128,6 +132,7 @@ export function OperatorPage() {
 
   useEffect(() => {
     void initDatabase()
+    void requestPersistentStorage()
   }, [initDatabase])
 
   useEffect(() => {
@@ -490,6 +495,7 @@ export function OperatorPage() {
         </div>
 
         <div className="flex items-center gap-1.5 sm:gap-2">
+          <WakeLockToggle />
           <PWAInstallButton />
 
           <button
@@ -511,6 +517,8 @@ export function OperatorPage() {
       </header>
 
       <OfflineIndicator />
+      <StorageErrorBanner />
+      <PWAUpdateBanner />
 
       {(showStageMediaBar || showBgAudioBar || showStandbyAudioBar) && (
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 bg-slate-900/95 px-4 py-1.5 text-xs">

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { ErrorBoundary } from './components/common/ErrorBoundary'
 import { OperatorPage } from './pages/OperatorPage'
 import { ProjectorPage } from './pages/ProjectorPage'
 
@@ -24,7 +25,11 @@ export function App() {
     }
   }, [])
 
-  return projectorMode ? <ProjectorPage /> : <OperatorPage />
+  return (
+    <ErrorBoundary>
+      {projectorMode ? <ProjectorPage /> : <OperatorPage />}
+    </ErrorBoundary>
+  )
 }
 
 export default App

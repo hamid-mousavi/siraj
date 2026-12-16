@@ -1,5 +1,6 @@
 import { ChevronLeft, ChevronRight, Maximize2, Minimize2, Volume2 } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { WakeLockToggle } from '../components/common/WakeLockToggle'
 import { ProjectorCanvas } from '../components/projector/ProjectorCanvas'
 import { DEFAULT_DUAS } from '../data/defaultDuas'
 import {
@@ -270,6 +271,8 @@ export function ProjectorPage() {
             </button>
           </div>
         )}
+
+        <WakeLockToggle variant="floating" />
 
         <button
           type="button"

@@ -26,6 +26,7 @@ import {
   X,
 } from 'lucide-react'
 import { useRef, useState } from 'react'
+import { ConfirmDialog } from '../common/ConfirmDialog'
 import { DEFAULT_MOKEB_LOGO_URL } from '../../data/brandAssets'
 import { THEMES } from '../../data/themes'
 import { STANDBY_BG_BLOB_KEY } from '../../services/assetsDatabase'
@@ -207,6 +208,10 @@ export function PreviewPanel() {
   const [targetTimeInput, setTargetTimeInput] = useState('20:30')
   const [presetNameInput, setPresetNameInput] = useState('')
   const [presetFeedback, setPresetFeedback] = useState<string | null>(null)
+  const [pendingDeletePreset, setPendingDeletePreset] = useState<{
+    id: string
+    name: string
+  } | null>(null)
 
   const bgInputRef = useRef<HTMLInputElement | null>(null)
   const logoInputRef = useRef<HTMLInputElement | null>(null)
@@ -1548,7 +1553,9 @@ export function PreviewPanel() {
                       <button
                         type="button"
                         title="حذف پروفایل"
-                        onClick={() => void deletePreset(preset.id)}
+                        onClick={() =>
+                          setPendingDeletePreset({ id: preset.id, name: preset.name })
+                        }
                         className="rounded-md p-1 text-slate-400 transition hover:bg-rose-500/20 hover:text-rose-300"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
@@ -1678,6 +1685,19 @@ export function PreviewPanel() {
           </div>
         </div>
       )}
+
+      <ConfirmDialog
+        open={Boolean(pendingDeletePreset)}
+        title="حذف پروفایل"
+        message={`آیا از حذف پروفایل «${pendingDeletePreset?.name ?? ''}» مطمئن هستید؟ این پروفایل برای همیشه حذف می‌شود.`}
+        confirmLabel="حذف"
+        onCancel={() => setPendingDeletePreset(null)}
+        onConfirm={() => {
+          if (pendingDeletePreset) {
+            void deletePreset(pendingDeletePreset.id)
+          }
+        }}
+      />
     </aside>
   )
 }
