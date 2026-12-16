@@ -7,6 +7,7 @@ import {
   Heading,
   Languages,
   ListPlus,
+  ListStart,
   Minus,
   Palette,
   Pencil,
@@ -55,7 +56,7 @@ export function VerseSequencer({
 
   const [jumpInput, setJumpInput] = useState('')
   const [verseSearch, setVerseSearch] = useState({ duaId: '', query: '' })
-  const [queuedRecently, setQueuedRecently] = useState(false)
+  const [queuedMode, setQueuedMode] = useState<'whole' | 'from-here' | null>(null)
   const [appearanceOpen, setAppearanceOpen] = useState(false)
   const [overrideTarget, setOverrideTarget] = useState<{
     verse: Verse
@@ -63,6 +64,13 @@ export function VerseSequencer({
   } | null>(null)
   const activeItemRef = useRef<HTMLDivElement | null>(null)
   const appearanceRef = useRef<HTMLDivElement | null>(null)
+  const queueTimerRef = useRef<number | null>(null)
+
+  useEffect(() => {
+    return () => {
+      if (queueTimerRef.current) window.clearTimeout(queueTimerRef.current)
+    }
+  }, [])
 
   const activeDua = duas.find((item) => item.id === presentation.duaId) ?? null
   const isLoadingActiveDua = Boolean(activeDua && loadingDuaId === activeDua.id)
@@ -97,6 +105,21 @@ export function VerseSequencer({
       block: 'nearest',
     })
   }, [presentation.verseIndex, presentation.duaId])
+
+  const handleQueueDua = (mode: 'whole' | 'from-here') => {
+    if (!activeDua) return
+    addToPlaylist(activeDua.id, mode === 'from-here' ? activeStart : undefined)
+    setQueuedMode(mode)
+    if (queueTimerRef.current) window.clearTimeout(queueTimerRef.current)
+    queueTimerRef.current = window.setTimeout(() => setQueuedMode(null), 1800)
+  }
+
+  const queueButtonClass = (mode: 'whole' | 'from-here') =>
+    `inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-[11px] font-medium transition ${
+      queuedMode === mode
+        ? 'border-emerald-500/50 bg-emerald-500/15 text-emerald-300'
+        : 'border-slate-700 bg-slate-800/70 text-slate-300 hover:border-emerald-500/50 hover:text-emerald-200'
+    }`
 
   useEffect(() => {
     if (!appearanceOpen) return
@@ -182,31 +205,47 @@ export function VerseSequencer({
                     </button>
                   )
                 )}
+                {activeStart > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => handleQueueDua('from-here')}
+                    title={`افزودن به صف مراسم از فراز ${activeStart + 1}`}
+                    aria-label={`افزودن به صف مراسم از فراز ${activeStart + 1}`}
+                    className={queueButtonClass('from-here')}
+                  >
+                    {queuedMode === 'from-here' ? (
+                      <>
+                        <Check className="h-3 w-3" />
+                        <span className="hidden sm:inline">
+                          از فراز {activeStart + 1} اضافه شد
+                        </span>
+                      </>
+                    ) : (
+                      <>
+                        <ListPlus className="h-3 w-3" />
+                        <span className="hidden sm:inline">
+                          از فراز {activeStart + 1}
+                        </span>
+                      </>
+                    )}
+                  </button>
+                )}
                 <button
                   type="button"
-                  onClick={() => {
-                    addToPlaylist(activeDua.id, activeStart)
-                    setQueuedRecently(true)
-                    window.setTimeout(() => setQueuedRecently(false), 1800)
-                  }}
-                  title="افزودن به صف مراسم از همین فراز"
-                  className={`inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-[11px] font-medium transition ${
-                    queuedRecently
-                      ? 'border-emerald-500/50 bg-emerald-500/15 text-emerald-300'
-                      : 'border-slate-700 bg-slate-800/70 text-slate-300 hover:border-emerald-500/50 hover:text-emerald-200'
-                  }`}
+                  onClick={() => handleQueueDua('whole')}
+                  title="افزودن کل دعا (از فراز اول) به صف مراسم"
+                  aria-label="افزودن کل دعا به صف مراسم"
+                  className={queueButtonClass('whole')}
                 >
-                  {queuedRecently ? (
+                  {queuedMode === 'whole' ? (
                     <>
                       <Check className="h-3 w-3" />
-                      <span className="hidden sm:inline">به صف اضافه شد</span>
+                      <span className="hidden sm:inline">کل دعا اضافه شد</span>
                     </>
                   ) : (
                     <>
-                      <ListPlus className="h-3 w-3" />
-                      <span className="hidden sm:inline">
-                        {activeStart > 0 ? `صف (${activeStart + 1})` : 'به صف'}
-                      </span>
+                      <ListStart className="h-3 w-3" />
+                      <span className="hidden sm:inline">کل دعا به صف</span>
                     </>
                   )}
                 </button>
