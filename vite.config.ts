@@ -60,6 +60,24 @@ export default defineConfig({
         cleanupOutdatedCaches: true,
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
         globPatterns: ['**/*.{js,css,html,ico,png,jpg,jpeg,webp,svg,woff,woff2,json,webmanifest}'],
+        // فایل‌های برند در includeAssets با هش نسخه‌بندی می‌شوند؛ اگر glob هم آن‌ها را
+        // با revision خالی بردارد، Workbox در زمان نصب سرویس‌ورکر خطای
+        // add-to-cache-list-conflicting-entries می‌دهد و کش آفلاین ساخته نمی‌شود.
+        globIgnores: ['assets/aistudio/**'],
+        // لایه محافظ: هر URL تکراری را یکی کن و نسخه دارای revision را نگه دار
+        // تا نصب سرویس‌ورکر هیچ‌وقت به خاطر ورودی‌های متناقض شکست نخورد.
+        manifestTransforms: [
+          (entries) => {
+            const deduped = new Map<string, (typeof entries)[number]>()
+            for (const entry of entries) {
+              const existing = deduped.get(entry.url)
+              if (!existing || (existing.revision === null && entry.revision !== null)) {
+                deduped.set(entry.url, entry)
+              }
+            }
+            return { manifest: [...deduped.values()], warnings: [] }
+          },
+        ],
         navigateFallback: '/index.html',
         navigateFallbackAllowlist: [/^\/.*$/],
         navigateFallbackDenylist: [/^\/api\//],
