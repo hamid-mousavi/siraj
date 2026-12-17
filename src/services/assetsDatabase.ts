@@ -89,14 +89,12 @@ async function writeAssetValue<T>(
     await new Promise<void>((resolve, reject) => {
       const tx = db.transaction(storeName, 'readwrite')
       const store = tx.objectStore(storeName)
-      if (value === null) {
-        store.delete(key)
-      } else {
-        store.put(value, key)
-      }
-      tx.oncomplete = () => resolve()
-      tx.onerror = () => reject(tx.error)
-      tx.onabort = () => reject(tx.error ?? new Error('transaction aborted'))
+      const request = value === null ? store.delete(key) : store.put(value, key)
+      let requestError: DOMException | null = null
+      request.onerror = () => { requestError = request.error }
+      tx.oncomplete = () => { db.close(); resolve() }
+      tx.onerror = () => { db.close(); reject(requestError ?? tx.error ?? new Error('IndexedDB write failed')) }
+      tx.onabort = () => { db.close(); reject(requestError ?? tx.error ?? new Error('transaction aborted')) }
     })
     return true
   } catch (error) {

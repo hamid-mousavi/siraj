@@ -129,6 +129,7 @@ export function PreviewPanel() {
   const removeStandbyBackgroundMedia = usePresentationStore(
     (state) => state.removeStandbyBackgroundMedia,
   )
+  const setStandbyMediaBgPlaying = usePresentationStore((state) => state.setStandbyMediaBgPlaying)
   const setStandbyMediaBgFit = usePresentationStore((state) => state.setStandbyMediaBgFit)
   const setStandbyMediaBgOverlay = usePresentationStore(
     (state) => state.setStandbyMediaBgOverlay,
@@ -601,6 +602,14 @@ export function PreviewPanel() {
                       <div className="grid grid-cols-2 gap-1">
                         <button
                           type="button"
+                          disabled={presentation.displayMode !== 'standby'}
+                          onClick={() => setStandbyMediaBgPlaying(!presentation.standbyMediaBgPlaying)}
+                          className="col-span-2 rounded-md border border-sky-500/40 bg-sky-500/10 py-1 text-[10px] font-semibold text-sky-200 disabled:opacity-50"
+                        >
+                          {presentation.standbyMediaBgPlaying ? 'مکث ویدئوی انتظار' : 'پخش ویدئوی انتظار'}
+                        </button>
+                        <button
+                          type="button"
                           onClick={() =>
                             setStandbyMediaBgLoop(!presentation.standbyMediaBgLoop)
                           }
@@ -648,6 +657,8 @@ export function PreviewPanel() {
                   {presentation.standbyAudioName && (
                     <button
                       type="button"
+                      disabled={presentation.displayMode !== 'standby'}
+                      title={presentation.displayMode !== 'standby' ? 'ابتدا صفحه انتظار را فعال کنید' : undefined}
                       onClick={() =>
                         setStandbyAudioPlaying(!presentation.standbyAudioPlaying)
                       }
@@ -655,7 +666,7 @@ export function PreviewPanel() {
                         presentation.standbyAudioPlaying
                           ? 'bg-emerald-500 text-slate-950'
                           : 'bg-slate-800 text-slate-200'
-                      }`}
+                      } disabled:opacity-50`}
                     >
                       {presentation.standbyAudioPlaying ? (
                         <>
@@ -672,6 +683,7 @@ export function PreviewPanel() {
                   )}
                 </div>
 
+                <p className="text-[10px] text-slate-400">صوت با فعال شدن صفحه انتظار پخش می‌شود؛ پخش در پنجره پروژکتور است.</p>
                 <div className="flex items-center gap-1.5">
                   <button
                     type="button"

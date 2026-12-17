@@ -86,6 +86,9 @@ export function OperatorPage() {
   const standbyAudioName = usePresentationStore(
     (state) => state.presentation.standbyAudioName,
   )
+  const standbyVideoPlaying = usePresentationStore((state) => state.presentation.standbyMediaBgPlaying)
+  const standbyVideoKind = usePresentationStore((state) => state.presentation.standbyMediaBgKind)
+  const setStandbyVideoPlaying = usePresentationStore((state) => state.setStandbyMediaBgPlaying)
   const standbyAudioPlaying = usePresentationStore(
     (state) => state.presentation.standbyAudioPlaying,
   )
@@ -216,6 +219,7 @@ export function OperatorPage() {
     : undefined
   const showStandbyAudioBar =
     displayMode === 'standby' && Boolean(standbyAudioName)
+  const showStandbyVideoBar = displayMode === 'standby' && standbyVideoKind === 'video'
   const showStageMediaBar = displayMode === 'media' && Boolean(activeStageMedia)
   const showBgAudioBar = Boolean(activeAudioItem)
 
@@ -520,7 +524,7 @@ export function OperatorPage() {
       <StorageErrorBanner />
       <PWAUpdateBanner />
 
-      {(showStageMediaBar || showBgAudioBar || showStandbyAudioBar) && (
+      {(showStageMediaBar || showBgAudioBar || showStandbyAudioBar || showStandbyVideoBar) && (
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 bg-slate-900/95 px-4 py-1.5 text-xs">
           {showStageMediaBar && activeStageMedia && (
             <div className="flex flex-wrap items-center gap-2">
@@ -658,6 +662,17 @@ export function OperatorPage() {
               >
                 <Square className="h-3 w-3" />
                 <span>قطع صوت</span>
+              </button>
+            </div>
+          )}
+
+          {showStandbyVideoBar && (
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="rounded-md bg-sky-500/15 px-2 py-0.5 text-[11px] font-bold text-sky-200">ویدئوی انتظار</span>
+              <button type="button" onClick={() => setStandbyVideoPlaying(!standbyVideoPlaying)}
+                className="inline-flex items-center gap-1 rounded-lg bg-slate-800 px-2 py-1 text-[11px] font-bold text-slate-100 hover:bg-slate-700">
+                {standbyVideoPlaying ? <Pause className="h-3 w-3" /> : <Play className="h-3 w-3" />}
+                <span>{standbyVideoPlaying ? 'مکث ویدئو' : 'پخش ویدئو'}</span>
               </button>
             </div>
           )}

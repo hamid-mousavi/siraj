@@ -89,6 +89,7 @@ const DEFAULT_PRESENTATION_STATE: PresentationState = {
   standbyMediaBgFit: 'cover',
   standbyMediaBgOverlay: 0.45,
   standbyMediaBgLoop: true,
+  standbyMediaBgPlaying: false,
   standbyMediaBgMuted: true,
   standbyAudioName: null,
   standbyAudioPlaying: false,
@@ -130,6 +131,7 @@ function loadSavedState(): PresentationState {
       stageMediaPlaying: false,
       activeAudioPlaying: false,
       standbyAudioPlaying: false,
+      standbyMediaBgPlaying: false,
       verseIndex:
         typeof parsed.verseIndex === 'number' && parsed.verseIndex >= 0
           ? parsed.verseIndex
@@ -382,6 +384,7 @@ interface PresentationStore {
   removeStandbyBackgroundMedia: () => Promise<void>
   setStandbyMediaBgFit: (fit: BackgroundFit) => void
   setStandbyMediaBgOverlay: (overlay: number) => void
+  setStandbyMediaBgPlaying: (playing: boolean) => void
   setStandbyMediaBgLoop: (loop: boolean) => void
   setStandbyMediaBgMuted: (muted: boolean) => void
   uploadStandbyAudio: (file: File) => Promise<void>
@@ -736,7 +739,10 @@ export const usePresentationStore = create<PresentationStore>((set, get) => ({
         ...state.presentation,
         displayMode: mode,
         ...(mode !== 'media' ? { stageMediaPlaying: false } : {}),
-        ...(mode !== 'standby' ? { standbyAudioPlaying: false } : {}),
+        standbyAudioPlaying: mode === 'standby' && state.presentation.displayMode !== 'standby'
+          ? Boolean(state.presentation.standbyAudioName) : mode === 'standby' && state.presentation.standbyAudioPlaying,
+        standbyMediaBgPlaying: mode === 'standby' && state.presentation.displayMode !== 'standby'
+          ? state.presentation.standbyMediaBgKind === 'video' : mode === 'standby' && state.presentation.standbyMediaBgPlaying,
         ...(mode === 'live' && state.pausedAudioForVideo && state.presentation.activeAudioId
           ? { activeAudioPlaying: true }
           : {}),
@@ -753,6 +759,7 @@ export const usePresentationStore = create<PresentationStore>((set, get) => ({
           displayMode: nextMode,
           stageMediaPlaying: false,
           standbyAudioPlaying: false,
+          standbyMediaBgPlaying: false,
           ...(nextMode === 'live' &&
           state.pausedAudioForVideo &&
           state.presentation.activeAudioId
@@ -771,7 +778,8 @@ export const usePresentationStore = create<PresentationStore>((set, get) => ({
           ...state.presentation,
           displayMode: nextMode,
           stageMediaPlaying: false,
-          ...(nextMode !== 'standby' ? { standbyAudioPlaying: false } : {}),
+          standbyAudioPlaying: nextMode === 'standby' && Boolean(state.presentation.standbyAudioName),
+          standbyMediaBgPlaying: nextMode === 'standby' && state.presentation.standbyMediaBgKind === 'video',
           ...(nextMode === 'live' &&
           state.pausedAudioForVideo &&
           state.presentation.activeAudioId
@@ -1130,6 +1138,7 @@ export const usePresentationStore = create<PresentationStore>((set, get) => ({
       const nextPresentation: PresentationState = {
         ...state.presentation,
         standbyMediaBgKind: kind,
+        standbyMediaBgPlaying: kind === 'video' && state.presentation.displayMode === 'standby',
         assetsRevision: state.presentation.assetsRevision + 1,
       }
       persistSettings(nextPresentation)
@@ -1151,6 +1160,7 @@ export const usePresentationStore = create<PresentationStore>((set, get) => ({
       const nextPresentation: PresentationState = {
         ...state.presentation,
         standbyMediaBgKind: 'none',
+        standbyMediaBgPlaying: false,
         assetsRevision: state.presentation.assetsRevision + 1,
       }
       persistSettings(nextPresentation)
@@ -1180,6 +1190,11 @@ export const usePresentationStore = create<PresentationStore>((set, get) => ({
       persistSettings(next)
       return { presentation: next }
     }),
+
+  setStandbyMediaBgPlaying: (standbyMediaBgPlaying) =>
+    set((state) => ({
+      presentation: { ...state.presentation, standbyMediaBgPlaying },
+    })),
 
   setStandbyMediaBgLoop: (standbyMediaBgLoop) =>
     set((state) => {

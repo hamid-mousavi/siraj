@@ -4,7 +4,8 @@ const listeners = new Set<StorageErrorListener>()
 let lastMessage: string | null = null
 
 export function describeStorageError(error: unknown): string {
-  const name = error instanceof Error ? error.name : ''
+  const name = typeof error === 'object' && error !== null && 'name' in error
+    ? String(error.name) : ''
   const code = (error as { code?: number } | null)?.code
   if (name === 'QuotaExceededError' || code === 22) {
     return 'فضای ذخیره‌سازی مرورگر پر شده است و آخرین تغییر ذخیره نشد. برای آزادسازی فضا چند فایل رسانه‌ای را حذف کنید.'
@@ -12,7 +13,10 @@ export function describeStorageError(error: unknown): string {
   if (name === 'SecurityError' || (error instanceof Error && /unavailable/i.test(error.message))) {
     return 'ذخیره‌سازی محلی در این حالت مرورگر در دسترس نیست (مثلاً حالت ناشناس). تغییرات پس از بستن صفحه از بین می‌رود.'
   }
-  return 'ذخیره‌سازی محلی با خطا مواجه شد؛ ممکن است آخرین تغییرات ذخیره نشده باشد.'
+  if (name === 'DataCloneError' || name === 'NotReadableError') {
+    return 'فایل انتخاب‌شده برای ذخیره‌سازی قابل خواندن نیست. آن را ابتدا در حافظه دستگاه ذخیره و دوباره انتخاب کنید.'
+  }
+  return `ذخیره‌سازی محلی با خطا مواجه شد؛ ممکن است آخرین تغییرات ذخیره نشده باشد.${name && /^[A-Za-z]+Error$/.test(name) ? ` (${name})` : ''}`
 }
 
 export function emitStorageError(message: string): void {
