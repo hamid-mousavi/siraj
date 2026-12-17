@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { ALAVI_QUIZ } from '../data/alaviQuiz'
 import { DEFAULT_DUAS, loadCatalogDuaVerses } from '../data/defaultDuas'
 import {
   STANDBY_AUDIO_BLOB_KEY,
@@ -66,6 +67,8 @@ const DEFAULT_PRESENTATION_STATE: PresentationState = {
   showFrame: true,
   showHeaderMeta: true,
   displayMode: 'live',
+  quizIndex: 0,
+  quizRevealed: false,
   fontScale: 1,
   persianFontScale: 1,
   arabicLineHeight: 1.72,
@@ -131,6 +134,8 @@ function loadSavedState(): PresentationState {
       ...DEFAULT_PRESENTATION_STATE,
       ...parsed,
       displayMode: 'live',
+      quizIndex: 0,
+      quizRevealed: false,
       activeStageMediaId: null,
       stageMediaPlaying: false,
       activeAudioPlaying: false,
@@ -338,6 +343,10 @@ interface PresentationStore {
 
   setPrayerMedia: (duaId: string, verseId: string | undefined, patch: PrayerBackgroundMedia) => void
   setPrayerMediaPlaying: (playing: boolean) => void
+  applyAlaviPreset: () => void
+  startQuiz: () => void
+  setQuizIndex: (index: number) => void
+  revealQuiz: () => void
   selectDua: (duaId: string) => void
   setVerseIndex: (index: number) => void
   nextSlide: () => void
@@ -646,6 +655,22 @@ export const usePresentationStore = create<PresentationStore>((set, get) => ({
   setPrayerMediaPlaying: (prayerMediaPlaying) => set((state) => ({
     presentation: { ...state.presentation, prayerMediaPlaying },
   })),
+
+  applyAlaviPreset: () => set((state) => {
+    const next: PresentationState = { ...state.presentation, themeId: 'celebration-alavi',
+      arabicColorOverride: null, persianColorOverride: null, backgroundEnabled: false,
+      standbyTitle: 'میلاد امیرالمؤمنین امام علی (ع) مبارک',
+      standbySubtitle: 'جشن ولادت حضرت علی (ع) و روز پدر',
+      tickerEnabled: true, tickerText: 'میلاد امیرالمؤمنین امام علی (ع) و روز پدر مبارک  ✦  اللهم صل علی محمد و آل محمد' }
+    persistSettings(next)
+    return { presentation: next }
+  }),
+  startQuiz: () => set((state) => ({ presentation: { ...state.presentation,
+    displayMode: 'quiz', quizIndex: 0, quizRevealed: false, stageMediaPlaying: false,
+    standbyAudioPlaying: false, standbyMediaBgPlaying: false } })),
+  setQuizIndex: (index) => set((state) => ({ presentation: { ...state.presentation,
+    quizIndex: clamp(Math.trunc(Number.isFinite(index) ? index : 0), 0, ALAVI_QUIZ.length - 1), quizRevealed: false } })),
+  revealQuiz: () => set((state) => ({ presentation: { ...state.presentation, quizRevealed: true } })),
 
   selectDua: (duaId) => {
     let shouldLazyLoad = false

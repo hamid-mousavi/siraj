@@ -23,6 +23,7 @@ export interface Dua {
 }
 
 export type ThemeId =
+  | 'celebration-alavi'
   | 'mehrab-night'
   | 'celestial-navy'
   | 'razavi-emerald'
@@ -33,7 +34,7 @@ export type BuiltinFontId = 'scheherazade' | 'amiri' | 'noto-naskh' | 'vazirmatn
 
 export type ArabicFontFamily = BuiltinFontId | string
 
-export type DisplayMode = 'live' | 'blackout' | 'standby' | 'media'
+export type DisplayMode = 'live' | 'blackout' | 'standby' | 'media' | 'quiz'
 
 export type StandbyLayoutStyle = 'classic' | 'ornate' | 'clock-focus'
 
@@ -150,6 +151,8 @@ export interface PresentationState {
   showFrame: boolean
   showHeaderMeta: boolean
   displayMode: DisplayMode
+  quizIndex: number
+  quizRevealed: boolean
   fontScale: number
   persianFontScale: number
   arabicLineHeight: number

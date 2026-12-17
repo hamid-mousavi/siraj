@@ -17,6 +17,8 @@ const FALLBACK_STATE: PresentationState = {
   showFrame: true,
   showHeaderMeta: true,
   displayMode: 'standby',
+  quizIndex: 0,
+  quizRevealed: false,
   fontScale: 1,
   persianFontScale: 1,
   arabicLineHeight: 1.72,
