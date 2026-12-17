@@ -105,6 +105,11 @@ export interface SlideOverrideConfig {
   backgroundFit?: BackgroundFit
 }
 
+export interface PrayerBackgroundMedia {
+  audioId?: string
+  videoId?: string
+}
+
 export interface StoredMediaAssets {
   backgroundDataUrl: string | null
   logoDataUrl: string | null
@@ -195,6 +200,8 @@ export interface PresentationState {
   logoSize: number
   logoOpacity: number
   slideOverrides: Record<string, SlideOverrideConfig>
+  prayerMedia: Record<string, PrayerBackgroundMedia>
+  prayerMediaPlaying: boolean
   assetsRevision: number
 }
 

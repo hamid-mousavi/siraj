@@ -16,7 +16,7 @@ import type {
   TextShadowIntensity,
   Verse,
 } from '../../types/dua'
-import { getSlideOverrideKey } from '../../utils/slideOverrides'
+import { getPrayerMediaKey, getSlideOverrideKey } from '../../utils/slideOverrides'
 
 interface ProjectorCanvasProps {
   presentation: PresentationState
@@ -187,6 +187,9 @@ export function ProjectorCanvas({
     return () => window.clearInterval(timer)
   }, [needsLiveTick])
 
+  const prayerVideoRef = useRef<HTMLVideoElement | null>(null)
+  const prayerAudioRef = useRef<HTMLAudioElement | null>(null)
+  const verseAudioRef = useRef<HTMLAudioElement | null>(null)
   const standbyVideoRef = useRef<HTMLVideoElement | null>(null)
   const stageVideoRef = useRef<HTMLVideoElement | null>(null)
   const bgAudioRef = useRef<HTMLAudioElement | null>(null)
@@ -226,6 +229,62 @@ export function ProjectorCanvas({
     !isPreview && presentation.standbyAudioName && assets?.mediaUrls
       ? assets.mediaUrls[STANDBY_AUDIO_BLOB_KEY]
       : undefined
+
+  const currentVerse = activeDua?.verses[verseIndex]
+  const prayerSettings = activeDua ? presentation.prayerMedia?.[getPrayerMediaKey(activeDua.id)] : undefined
+  const verseSettings = activeDua && currentVerse ? presentation.prayerMedia?.[getPrayerMediaKey(activeDua.id, currentVerse.id)] : undefined
+  const findMedia = (id: string | undefined, kind: 'audio' | 'video') =>
+    id ? assets?.mediaLibrary.find((item) => item.id === id && item.kind === kind && assets.mediaUrls[id]) : undefined
+  const prayerAudio = findMedia(prayerSettings?.audioId, 'audio')
+  const verseAudio = findMedia(verseSettings?.audioId, 'audio')
+  const prayerAudioUrl = prayerAudio ? assets?.mediaUrls[prayerAudio.id] : undefined
+  const verseAudioUrl = verseAudio ? assets?.mediaUrls[verseAudio.id] : undefined
+  const verseVideo = findMedia(verseSettings?.videoId, 'video')
+  const prayerVideo = findMedia(prayerSettings?.videoId, 'video')
+  const currentOverrideKey = activeDua && currentVerse ? getSlideOverrideKey(activeDua.id, currentVerse.id) : null
+  const hasVerseImage = Boolean(currentOverrideKey && presentation.slideOverrides?.[currentOverrideKey]?.hasCustomBackground && assets?.slideBackgrounds[currentOverrideKey])
+  // A verse-specific image overrides the prayer-wide video; verse video wins over both.
+  const selectedVideo = verseVideo ?? (hasVerseImage ? undefined : prayerVideo)
+  const prayerVideoUrl = selectedVideo ? assets?.mediaUrls[selectedVideo.id] : undefined
+  const hasPrayerAudio = Boolean(prayerAudioUrl || verseAudioUrl)
+  const mutePrayerVideo = Boolean(isPreview || hasPrayerAudio || (bgAudioUrl && presentation.activeAudioPlaying))
+
+  useEffect(() => {
+    const audio = prayerAudioRef.current
+    if (!audio || !prayerAudioUrl || isPreview) return
+    audio.loop = prayerAudio?.loop ?? true
+    audio.volume = prayerAudio?.volume ?? 1
+    if (displayMode === 'live' && presentation.prayerMediaPlaying && !verseAudioUrl) {
+      void audio.play().then(() => onAudioUnlocked?.()).catch((error: unknown) => {
+        if (error instanceof Error && error.name === 'NotAllowedError') onAudioBlocked?.()
+      })
+    } else audio.pause()
+  }, [activeDua?.id, prayerAudioUrl, prayerAudio?.loop, prayerAudio?.volume, verseAudioUrl, displayMode, presentation.prayerMediaPlaying, isPreview, audioUnlockTick, onAudioBlocked, onAudioUnlocked])
+
+  useEffect(() => {
+    const audio = verseAudioRef.current
+    if (!audio || !verseAudioUrl || isPreview) return
+    audio.loop = verseAudio?.loop ?? true
+    audio.volume = verseAudio?.volume ?? 1
+    if (displayMode === 'live' && presentation.prayerMediaPlaying) {
+      void audio.play().then(() => onAudioUnlocked?.()).catch((error: unknown) => {
+        if (error instanceof Error && error.name === 'NotAllowedError') onAudioBlocked?.()
+      })
+    } else audio.pause()
+  }, [activeDua?.id, currentVerse?.id, verseAudioUrl, verseAudio?.loop, verseAudio?.volume, displayMode, presentation.prayerMediaPlaying, isPreview, audioUnlockTick, onAudioBlocked, onAudioUnlocked])
+
+  useEffect(() => {
+    const video = prayerVideoRef.current
+    if (!video || !prayerVideoUrl) return
+    video.muted = mutePrayerVideo
+    video.loop = selectedVideo?.loop ?? true
+    video.volume = selectedVideo?.volume ?? 1
+    if (displayMode === 'live' && presentation.prayerMediaPlaying) {
+      void video.play().then(() => { if (!mutePrayerVideo) onAudioUnlocked?.() }).catch((error: unknown) => {
+        if (!mutePrayerVideo && error instanceof Error && error.name === 'NotAllowedError') onAudioBlocked?.()
+      })
+    } else video.pause()
+  }, [prayerVideoUrl, selectedVideo?.loop, selectedVideo?.volume, mutePrayerVideo, displayMode, presentation.prayerMediaPlaying, audioUnlockTick, onAudioBlocked, onAudioUnlocked])
 
   // Sync Standby Background Video
   useEffect(() => {
@@ -320,7 +379,7 @@ export function ProjectorCanvas({
     audio.loop = presentation.activeAudioLoop
     audio.volume = presentation.activeAudioVolume
 
-    if (displayMode === 'live' && presentation.activeAudioPlaying) {
+    if (displayMode === 'live' && presentation.activeAudioPlaying && !hasPrayerAudio) {
       audio
         .play()
         .then(() => onAudioUnlocked?.())
@@ -337,6 +396,7 @@ export function ProjectorCanvas({
     bgAudioUrl,
     displayMode,
     presentation.activeAudioPlaying,
+    hasPrayerAudio,
     presentation.activeAudioLoop,
     presentation.activeAudioVolume,
     audioUnlockTick,
@@ -480,7 +540,7 @@ export function ProjectorCanvas({
       ? assets?.slideBackgrounds?.[overrideKey]
       : undefined
   const activeBgDataUrl =
-    displayMode === 'media' || standbyBgUrl
+    displayMode === 'media' || standbyBgUrl || (displayMode === 'live' && prayerVideoUrl)
       ? null
       : slideBgDataUrl ||
         (presentation.backgroundEnabled ? assets?.backgroundDataUrl : null)
@@ -530,6 +590,15 @@ export function ProjectorCanvas({
       }}
       className={`projector-container relative h-full w-full overflow-hidden select-none ${speedClass} ${className}`}
     >
+      {!isPreview && prayerAudioUrl && <audio key={activeDua?.id} ref={prayerAudioRef} src={prayerAudioUrl} preload="auto" />}
+      {!isPreview && verseAudioUrl && <audio key={activeDua && currentVerse ? getPrayerMediaKey(activeDua.id, currentVerse.id) : undefined} ref={verseAudioRef} src={verseAudioUrl} preload="auto" />}
+      {displayMode === 'live' && prayerVideoUrl && (
+        <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden bg-black">
+          <video ref={prayerVideoRef} src={prayerVideoUrl} playsInline muted={mutePrayerVideo}
+            className={`h-full w-full ${selectedVideo?.fit === 'contain' ? 'object-contain' : 'object-cover'}`} />
+          <div className="absolute inset-0" style={{ backgroundColor: `rgba(0, 0, 0, ${presentation.backgroundOverlay})` }} />
+        </div>
+      )}
       {!isPreview && bgAudioUrl && (
         <audio
           ref={bgAudioRef}

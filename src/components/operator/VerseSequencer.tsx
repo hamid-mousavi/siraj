@@ -24,6 +24,7 @@ import type { Dua, Verse } from '../../types/dua'
 import { normalizeDigits, normalizeSearchText } from '../../utils/textNormalize'
 import { getSlideOverrideKey } from '../../utils/slideOverrides'
 import { SlideOverrideModal } from './SlideOverrideModal'
+import { PrayerMediaSettings } from './PrayerMediaSettings'
 
 interface VerseSequencerProps {
   searchInputRef?: React.RefObject<HTMLInputElement | null>
@@ -158,6 +159,7 @@ export function VerseSequencer({
   return (
     <section className="flex h-full min-w-0 flex-col bg-slate-950/60">
       <div className="space-y-2 border-b border-slate-800/90 bg-slate-900/60 px-3 py-2.5">
+        {activeDua && <details className="rounded-lg border border-slate-800 p-2"><summary className="cursor-pointer text-xs font-bold text-sky-200">صوت و ویدئوی پس‌زمینه کل دعا</summary><div className="mt-2"><PrayerMediaSettings duaId={activeDua.id} /></div></details>}
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex min-w-0 flex-1 items-center gap-2">
             <div className="min-w-0">

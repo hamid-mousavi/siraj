@@ -13,6 +13,7 @@ import { THEME_LIST, THEMES } from '../../data/themes'
 import { usePresentationStore } from '../../store/presentationStore'
 import type { BackgroundFit, ThemeId, Verse } from '../../types/dua'
 import { getSlideOverrideKey } from '../../utils/slideOverrides'
+import { PrayerMediaSettings } from './PrayerMediaSettings'
 
 interface SlideOverrideModalProps {
   duaId: string
@@ -120,6 +121,7 @@ export function SlideOverrideModal({
         </div>
 
         <div className="flex-1 space-y-4 overflow-y-auto p-5">
+          <PrayerMediaSettings duaId={duaId} verseId={verse.id} />
           <div className="rounded-xl border border-slate-800 bg-slate-950/70 p-3">
             <p className="font-arabic-quran line-clamp-2 text-base font-bold text-amber-100">
               {verse.arabic}
@@ -428,7 +430,7 @@ export function SlideOverrideModal({
               className="inline-flex items-center gap-1.5 rounded-xl border border-rose-500/40 bg-rose-500/10 px-3 py-1.5 text-xs font-bold text-rose-300 transition hover:bg-rose-500/20"
             >
               <RotateCcw className="h-3.5 w-3.5" />
-              <span>بازگشت به حالت عمومی</span>
+              <span>بازنشانی ظاهر فراز</span>
             </button>
           ) : (
             <span className="text-[11px] text-slate-500">
