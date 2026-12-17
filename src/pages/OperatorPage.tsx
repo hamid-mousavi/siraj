@@ -8,6 +8,7 @@ import {
   ExternalLink,
   Film,
   Image as ImageIcon,
+  Info,
   Monitor,
   MonitorPlay,
   Music,
@@ -33,6 +34,7 @@ import { StorageErrorBanner } from '../components/common/StorageErrorBanner'
 import { WakeLockToggle } from '../components/common/WakeLockToggle'
 import { CustomDuaModal } from '../components/operator/CustomDuaModal'
 import { LibrarySidebar } from '../components/operator/LibrarySidebar'
+import { HelpGuide } from '../components/operator/HelpGuide'
 import { MediaLibraryPanel } from '../components/operator/MediaLibraryPanel'
 import { PreviewPanel } from '../components/operator/PreviewPanel'
 import { VerseSequencer } from '../components/operator/VerseSequencer'
@@ -124,6 +126,8 @@ export function OperatorPage() {
     (state) => state.setStandbyAudioVolume,
   )
 
+  const [isHelpOpen, setIsHelpOpen] = useState(false)
+  const closeHelp = useCallback(() => setIsHelpOpen(false), [])
   const [isAddModalOpen, setIsAddModalOpen] = useState(false)
   const [editingDua, setEditingDua] = useState<Dua | null>(null)
   const [mobileTab, setMobileTab] = useState<MobileTab>('sequencer')
@@ -180,7 +184,7 @@ export function OperatorPage() {
   }, [])
 
   useOperatorSync()
-  useKeyboardNav(isAddModalOpen, handleFocusSearch)
+  useKeyboardNav(isAddModalOpen || isHelpOpen, handleFocusSearch)
 
   const projectorUrl =
     typeof window !== 'undefined'
@@ -268,7 +272,7 @@ export function OperatorPage() {
 
   return (
     <div dir="rtl" className="flex h-screen flex-col overflow-hidden bg-slate-950 text-slate-100">
-      <header className="flex h-13 shrink-0 items-center justify-between gap-2 border-b border-slate-800/90 bg-slate-900/95 px-3 sm:h-14 sm:px-4">
+      <header className="flex h-13 shrink-0 items-center justify-between gap-2 border-b border-slate-800/90 bg-slate-900/95 px-3 max-[450px]:h-auto max-[450px]:flex-wrap max-[450px]:py-2 sm:h-14 sm:px-4">
         <div className="flex min-w-0 items-center gap-2.5">
           <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-amber-500/15 ring-1 ring-amber-500/40 sm:h-9 sm:w-9">
             <BrandLogo className="h-5 w-5 sm:h-6 sm:w-6" />
@@ -292,7 +296,7 @@ export function OperatorPage() {
           </div>
         </div>
 
-        <div className="flex items-center rounded-xl border border-slate-800 bg-slate-950/85 p-1">
+        <div className="flex items-center rounded-xl border border-slate-800 bg-slate-950/85 p-1 max-[450px]:order-3 max-[450px]:w-full max-[450px]:justify-center">
           <button
             type="button"
             title="پخش زنده ادعیه"
@@ -499,6 +503,9 @@ export function OperatorPage() {
         </div>
 
         <div className="flex items-center gap-1.5 sm:gap-2">
+          <button type="button" onClick={() => setIsHelpOpen(true)} aria-label="باز کردن راهنما" title="راهنمای استفاده از سراج" className="inline-flex shrink-0 items-center justify-center rounded-xl border border-slate-700 bg-slate-900 p-2 text-sky-300 transition hover:border-sky-500/60 hover:text-sky-200 focus-visible:outline-2 focus-visible:outline-amber-400">
+            <Info className="h-4 w-4" />
+          </button>
           <WakeLockToggle />
           <PWAInstallButton />
 
@@ -519,6 +526,8 @@ export function OperatorPage() {
           </button>
         </div>
       </header>
+
+      {isHelpOpen && <HelpGuide onClose={closeHelp} />}
 
       <OfflineIndicator />
       <StorageErrorBanner />
