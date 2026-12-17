@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { DEFAULT_MOKEB_LOGO_URL } from '../../data/brandAssets'
 import { THEMES } from '../../data/themes'
+import { ALAVI_QUIZ } from '../../data/alaviQuiz'
 import {
   STANDBY_AUDIO_BLOB_KEY,
   STANDBY_BG_BLOB_KEY,
@@ -259,6 +260,7 @@ export function ProjectorCanvas({
         if (error instanceof Error && error.name === 'NotAllowedError') onAudioBlocked?.()
       })
     } else audio.pause()
+    return () => audio.pause()
   }, [activeDua?.id, prayerAudioUrl, prayerAudio?.loop, prayerAudio?.volume, verseAudioUrl, displayMode, presentation.prayerMediaPlaying, isPreview, audioUnlockTick, onAudioBlocked, onAudioUnlocked])
 
   useEffect(() => {
@@ -271,6 +273,7 @@ export function ProjectorCanvas({
         if (error instanceof Error && error.name === 'NotAllowedError') onAudioBlocked?.()
       })
     } else audio.pause()
+    return () => audio.pause()
   }, [activeDua?.id, currentVerse?.id, verseAudioUrl, verseAudio?.loop, verseAudio?.volume, displayMode, presentation.prayerMediaPlaying, isPreview, audioUnlockTick, onAudioBlocked, onAudioUnlocked])
 
   useEffect(() => {
@@ -284,6 +287,7 @@ export function ProjectorCanvas({
         if (!mutePrayerVideo && error instanceof Error && error.name === 'NotAllowedError') onAudioBlocked?.()
       })
     } else video.pause()
+    return () => video.pause()
   }, [prayerVideoUrl, selectedVideo?.loop, selectedVideo?.volume, mutePrayerVideo, displayMode, presentation.prayerMediaPlaying, audioUnlockTick, onAudioBlocked, onAudioUnlocked])
 
   // Sync Standby Background Video
@@ -307,6 +311,7 @@ export function ProjectorCanvas({
     } else {
       video.pause()
     }
+    return () => video.pause()
   }, [
     displayMode,
     standbyBgIsVideo,
@@ -357,6 +362,7 @@ export function ProjectorCanvas({
     } else {
       video.pause()
     }
+    return () => video.pause()
   }, [
     displayMode,
     activeStageMedia,
@@ -391,6 +397,7 @@ export function ProjectorCanvas({
     } else {
       audio.pause()
     }
+    return () => audio.pause()
   }, [
     isPreview,
     bgAudioUrl,
@@ -423,6 +430,7 @@ export function ProjectorCanvas({
     } else {
       audio.pause()
     }
+    return () => audio.pause()
   }, [
     isPreview,
     standbyAudioUrl,
@@ -434,6 +442,27 @@ export function ProjectorCanvas({
     onAudioBlocked,
     onAudioUnlocked,
   ])
+
+  if (displayMode === 'quiz') {
+    const index = Math.max(0, Math.min(ALAVI_QUIZ.length - 1, Math.trunc(presentation.quizIndex || 0)))
+    const question = ALAVI_QUIZ[index]
+    const theme = THEMES[presentation.themeId] ?? THEMES['mehrab-night']
+    return (
+      <div dir="rtl" style={{ background: theme.backgroundStyle, color: theme.arabicColor }} className={`projector-container relative h-full w-full overflow-hidden ${className}`}>
+        <div style={{ borderColor: theme.borderColor }} className="absolute inset-[3cqh] flex flex-col justify-center gap-[3cqh] overflow-hidden rounded-[2cqh] border p-[5cqh]">
+          <div style={{ color: theme.accentColor, fontSize: '3cqh' }} className="font-bold">مسابقه جشن علوی · سؤال {index + 1} از {ALAVI_QUIZ.length}</div>
+          <h2 style={{ fontSize: '5cqh', lineHeight: 1.5 }} className="font-bold">{question.question}</h2>
+          <div className="grid grid-cols-2 gap-[2cqh]">
+            {question.options.map((option, i) => {
+              const correct = presentation.quizRevealed && i === question.answer
+              return <div key={option} style={{ fontSize: '3.6cqh', borderColor: correct ? '#f6c759' : theme.borderColor, backgroundColor: correct ? 'rgba(10, 130, 78, .75)' : 'rgba(0, 0, 0, .28)' }} className="rounded-[1cqh] border px-[2cqw] py-[1.5cqh] font-bold"><span style={{ color: theme.accentColor }} className="ml-[1cqw]">{['الف', 'ب', 'ج', 'د'][i]})</span>{option}{correct ? ' ✓' : ''}</div>
+            })}
+          </div>
+          {presentation.quizRevealed && <p style={{ color: theme.persianColor, fontSize: '2.8cqh', lineHeight: 1.5 }}>{question.explanation}</p>}
+        </div>
+      </div>
+    )
+  }
 
   if (displayMode === 'blackout') {
     return (

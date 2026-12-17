@@ -185,6 +185,7 @@ export function PreviewPanel() {
   const removeLogoImage = usePresentationStore((state) => state.removeLogoImage)
 
   const presets = usePresentationStore((state) => state.presets)
+  const applyAlaviPreset = usePresentationStore((state) => state.applyAlaviPreset)
   const saveCurrentAsPreset = usePresentationStore((state) => state.saveCurrentAsPreset)
   const applyPreset = usePresentationStore((state) => state.applyPreset)
   const deletePreset = usePresentationStore((state) => state.deletePreset)
@@ -228,6 +229,8 @@ export function PreviewPanel() {
   const modeBadge =
     presentation.displayMode === 'blackout'
       ? { label: 'صفحه سیاه (Blackout)', classes: 'bg-rose-500/20 text-rose-300 border-rose-500/40' }
+      : presentation.displayMode === 'quiz'
+        ? { label: 'مسابقه', classes: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40' }
       : presentation.displayMode === 'standby'
         ? { label: 'حالت انتظار / لوگو', classes: 'bg-sky-500/20 text-sky-300 border-sky-500/40' }
         : presentation.displayMode === 'media'
@@ -1493,6 +1496,10 @@ export function PreviewPanel() {
               تم، فونت، ابعاد متن، حاشیه امن، زیرنویس، پس‌زمینه و لوگوی فعلی را با یک نام ذخیره کنید تا در مراسم‌های بعدی با یک کلیک آماده شود.
             </p>
 
+            <div className="mb-3 flex items-center justify-between gap-2 rounded-lg border border-emerald-500/30 bg-slate-950/60 p-2">
+              <div><p className="text-xs font-bold text-emerald-200">جشن ولادت امام علی (ع)</p><p className="mt-1 text-[10px] text-slate-400">تم جشن، متن انتظار و زیرنویس؛ فایل‌ها حذف نمی‌شوند. پس‌زمینه اختصاصی انتظار، اگر فعال باشد، همچنان نمایش داده می‌شود.</p></div>
+              <button type="button" onClick={() => { applyAlaviPreset(); setPresetFeedback('پروفایل جشن اعمال شد.') }} className="shrink-0 rounded-lg bg-emerald-500 px-3 py-1.5 text-xs font-bold text-slate-950">اعمال</button>
+            </div>
             <form
               onSubmit={async (event) => {
                 event.preventDefault()

@@ -8,7 +8,8 @@
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview",
-    "test:legacy-colors": "node scripts/check-legacy-colors.mjs"
+    "test:legacy-colors": "node scripts/check-legacy-colors.mjs",
+    "test:alavi-quiz": "node scripts/test-alavi-quiz.mjs"
   },
   "dependencies": {
     "@fontsource/amiri": "^5.3.1",

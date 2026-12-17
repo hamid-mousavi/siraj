@@ -9,6 +9,7 @@ import {
   Film,
   Image as ImageIcon,
   Info,
+  CircleHelp,
   Monitor,
   MonitorPlay,
   Music,
@@ -35,6 +36,7 @@ import { WakeLockToggle } from '../components/common/WakeLockToggle'
 import { CustomDuaModal } from '../components/operator/CustomDuaModal'
 import { LibrarySidebar } from '../components/operator/LibrarySidebar'
 import { HelpGuide } from '../components/operator/HelpGuide'
+import { QuizPanel } from '../components/operator/QuizPanel'
 import { MediaLibraryPanel } from '../components/operator/MediaLibraryPanel'
 import { PreviewPanel } from '../components/operator/PreviewPanel'
 import { VerseSequencer } from '../components/operator/VerseSequencer'
@@ -126,6 +128,8 @@ export function OperatorPage() {
     (state) => state.setStandbyAudioVolume,
   )
 
+  const [isQuizOpen, setIsQuizOpen] = useState(false)
+  const closeQuiz = useCallback(() => setIsQuizOpen(false), [])
   const [isHelpOpen, setIsHelpOpen] = useState(false)
   const closeHelp = useCallback(() => setIsHelpOpen(false), [])
   const [isAddModalOpen, setIsAddModalOpen] = useState(false)
@@ -184,7 +188,7 @@ export function OperatorPage() {
   }, [])
 
   useOperatorSync()
-  useKeyboardNav(isAddModalOpen || isHelpOpen, handleFocusSearch)
+  useKeyboardNav(isAddModalOpen || isHelpOpen || isQuizOpen || displayMode === 'quiz', handleFocusSearch)
 
   const projectorUrl =
     typeof window !== 'undefined'
@@ -506,6 +510,9 @@ export function OperatorPage() {
           <button type="button" onClick={() => setIsHelpOpen(true)} aria-label="باز کردن راهنما" title="راهنمای استفاده از سراج" className="inline-flex shrink-0 items-center justify-center rounded-xl border border-slate-700 bg-slate-900 p-2 text-sky-300 transition hover:border-sky-500/60 hover:text-sky-200 focus-visible:outline-2 focus-visible:outline-amber-400">
             <Info className="h-4 w-4" />
           </button>
+          <button type="button" onClick={() => setIsQuizOpen(true)} aria-label="کنترل مسابقه" title="مسابقه جشن علوی" className={`inline-flex shrink-0 items-center gap-1 rounded-xl border px-2 py-1.5 text-xs font-bold ${displayMode === 'quiz' ? 'border-emerald-500 bg-emerald-500/20 text-emerald-200' : 'border-slate-700 bg-slate-900 text-amber-300'}`}>
+            <CircleHelp className="h-4 w-4" /><span className="hidden xl:inline">مسابقه</span>
+          </button>
           <WakeLockToggle />
           <PWAInstallButton />
 
@@ -528,6 +535,7 @@ export function OperatorPage() {
       </header>
 
       {isHelpOpen && <HelpGuide onClose={closeHelp} />}
+      {isQuizOpen && <QuizPanel onClose={closeQuiz} />}
 
       <OfflineIndicator />
       <StorageErrorBanner />

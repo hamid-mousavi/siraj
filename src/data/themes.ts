@@ -1,6 +1,19 @@
 import type { ThemeConfig, ThemeId } from '../types/dua'
 
 export const THEMES: Record<ThemeId, ThemeConfig> = {
+  'celebration-alavi': {
+    id: 'celebration-alavi',
+    name: 'جشن علوی',
+    swatch: '#07543b',
+    backgroundStyle: 'radial-gradient(ellipse at 50% 20%, #126748 0%, #063426 55%, #02180f 100%)',
+    arabicColor: '#fffbed',
+    persianColor: '#fce7a0',
+    accentColor: '#f6c759',
+    borderColor: 'rgba(246, 199, 89, 0.65)',
+    tickerBg: 'rgba(3, 40, 28, 0.95)',
+    tickerText: '#ffefb5',
+    metaText: 'rgba(255, 239, 181, 0.85)',
+  },
   'mehrab-night': {
     id: 'mehrab-night',
     name: 'شب محراب',
