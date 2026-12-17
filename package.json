@@ -7,7 +7,8 @@
     "dev": "vite --host 0.0.0.0 --port 3000",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test:legacy-colors": "node scripts/check-legacy-colors.mjs"
   },
   "dependencies": {
     "@fontsource/amiri": "^5.3.1",
