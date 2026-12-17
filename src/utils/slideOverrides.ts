@@ -28,3 +28,8 @@ export function cleanSlideOverrideConfig(
   }
   return Object.keys(cleaned).length > 0 ? cleaned : null
 }
+
+// JSON encoding avoids collisions between arbitrary custom dua and verse IDs.
+export function getPrayerMediaKey(duaId: string, verseId?: string): string {
+  return JSON.stringify([duaId, verseId ?? null])
+}

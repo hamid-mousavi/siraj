@@ -37,6 +37,7 @@ import type {
   LogoVisibility,
   MediaItemKind,
   MediaLibraryItem,
+  PrayerBackgroundMedia,
   PlaylistItem,
   PresentationState,
   SlideOverrideConfig,
@@ -49,6 +50,7 @@ import type {
 import {
   cleanSlideOverrideConfig,
   getSlideOverrideKey,
+  getPrayerMediaKey,
 } from '../utils/slideOverrides'
 
 const SETTINGS_KEY = 'mehrab-operator-settings-v1'
@@ -115,6 +117,8 @@ const DEFAULT_PRESENTATION_STATE: PresentationState = {
   logoSize: 10,
   logoOpacity: 0.9,
   slideOverrides: {},
+  prayerMedia: {},
+  prayerMediaPlaying: true,
   assetsRevision: 0,
 }
 
@@ -132,6 +136,8 @@ function loadSavedState(): PresentationState {
       activeAudioPlaying: false,
       standbyAudioPlaying: false,
       standbyMediaBgPlaying: false,
+      prayerMediaPlaying: true,
+      prayerMedia: parsed.prayerMedia && typeof parsed.prayerMedia === 'object' && !Array.isArray(parsed.prayerMedia) ? parsed.prayerMedia : {},
       verseIndex:
         typeof parsed.verseIndex === 'number' && parsed.verseIndex >= 0
           ? parsed.verseIndex
@@ -292,6 +298,7 @@ function persistSettings(state: PresentationState): void {
       logoSize: state.logoSize,
       logoOpacity: state.logoOpacity,
       slideOverrides: state.slideOverrides,
+      prayerMedia: state.prayerMedia,
       assetsRevision: state.assetsRevision,
     }
     localStorage.setItem(SETTINGS_KEY, JSON.stringify(toSave))
@@ -329,6 +336,8 @@ interface PresentationStore {
   ensureAllCatalogDuasLoaded: () => Promise<void>
   setProjectorConnected: (connected: boolean) => void
 
+  setPrayerMedia: (duaId: string, verseId: string | undefined, patch: PrayerBackgroundMedia) => void
+  setPrayerMediaPlaying: (playing: boolean) => void
   selectDua: (duaId: string) => void
   setVerseIndex: (index: number) => void
   nextSlide: () => void
@@ -623,6 +632,20 @@ export const usePresentationStore = create<PresentationStore>((set, get) => ({
   },
 
   setProjectorConnected: (connected) => set({ projectorConnected: connected }),
+
+  setPrayerMedia: (duaId, verseId, patch) => set((state) => {
+    const key = getPrayerMediaKey(duaId, verseId)
+    const entry = { ...state.presentation.prayerMedia[key], ...patch }
+    const prayerMedia = { ...state.presentation.prayerMedia }
+    if (!entry.audioId && !entry.videoId) delete prayerMedia[key]
+    else prayerMedia[key] = entry
+    const next = { ...state.presentation, prayerMedia }
+    persistSettings(next)
+    return { presentation: next }
+  }),
+  setPrayerMediaPlaying: (prayerMediaPlaying) => set((state) => ({
+    presentation: { ...state.presentation, prayerMediaPlaying },
+  })),
 
   selectDua: (duaId) => {
     let shouldLazyLoad = false
@@ -1375,8 +1398,15 @@ export const usePresentationStore = create<PresentationStore>((set, get) => ({
       delete nextUrls[id]
       const removingStage = state.presentation.activeStageMediaId === id
       const removingAudio = state.presentation.activeAudioId === id
+      const prayerMedia = Object.fromEntries(
+        Object.entries(state.presentation.prayerMedia).flatMap(([key, media]) => {
+          const cleaned = { ...media, audioId: media.audioId === id ? undefined : media.audioId, videoId: media.videoId === id ? undefined : media.videoId }
+          return cleaned.audioId || cleaned.videoId ? [[key, cleaned]] : []
+        }),
+      )
       const nextPresentation: PresentationState = {
         ...state.presentation,
+        prayerMedia,
         ...(removingStage
           ? {
               activeStageMediaId: null,
@@ -2180,6 +2210,9 @@ export const usePresentationStore = create<PresentationStore>((set, get) => ({
       const nextPresentation: PresentationState = {
         ...state.presentation,
         slideOverrides: cleanedOverrides,
+        prayerMedia: Object.fromEntries(Object.entries(state.presentation.prayerMedia).filter(
+          ([key]) => !key.startsWith(`[${JSON.stringify(duaId)},`),
+        )),
         ...(isDeletingActive
           ? {
               duaId: remaining[0]?.id ?? '',

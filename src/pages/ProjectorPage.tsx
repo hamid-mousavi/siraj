@@ -67,6 +67,8 @@ const FALLBACK_STATE: PresentationState = {
   logoSize: 10,
   logoOpacity: 0.9,
   slideOverrides: {},
+  prayerMedia: {},
+  prayerMediaPlaying: true,
   assetsRevision: 0,
 }
 
