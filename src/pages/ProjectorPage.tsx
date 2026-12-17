@@ -41,6 +41,7 @@ const FALLBACK_STATE: PresentationState = {
   standbyMediaBgFit: 'cover',
   standbyMediaBgOverlay: 0.45,
   standbyMediaBgLoop: true,
+  standbyMediaBgPlaying: false,
   standbyMediaBgMuted: true,
   standbyAudioName: null,
   standbyAudioPlaying: false,

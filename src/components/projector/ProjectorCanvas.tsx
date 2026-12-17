@@ -29,7 +29,7 @@ interface ProjectorCanvasProps {
   audioUnlockTick?: number
   onAudioBlocked?: () => void
   onAudioUnlocked?: () => void
-  onMediaEnded?: (target: 'stage' | 'audio' | 'standby-audio') => void
+  onMediaEnded?: (target: 'stage' | 'audio' | 'standby-audio' | 'standby-video') => void
   className?: string
 }
 
@@ -234,7 +234,7 @@ export function ProjectorCanvas({
     const muted = Boolean(isPreview || presentation.standbyMediaBgMuted)
     video.muted = muted
     video.loop = presentation.standbyMediaBgLoop
-    if (displayMode === 'standby') {
+    if (displayMode === 'standby' && presentation.standbyMediaBgPlaying) {
       video
         .play()
         .then(() => {
@@ -255,6 +255,7 @@ export function ProjectorCanvas({
     isPreview,
     presentation.standbyMediaBgMuted,
     presentation.standbyMediaBgLoop,
+    presentation.standbyMediaBgPlaying,
     audioUnlockTick,
     onAudioBlocked,
     onAudioUnlocked,
@@ -561,8 +562,10 @@ export function ProjectorCanvas({
             <video
               ref={standbyVideoRef}
               src={standbyBgUrl}
-              autoPlay
               playsInline
+              onEnded={() => {
+                if (!isPreview && !presentation.standbyMediaBgLoop) onMediaEnded?.('standby-video')
+              }}
               loop={presentation.standbyMediaBgLoop}
               muted={Boolean(isPreview || presentation.standbyMediaBgMuted)}
               className={`h-full w-full ${

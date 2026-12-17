@@ -169,6 +169,7 @@ export interface PresentationState {
   standbyMediaBgFit: BackgroundFit
   standbyMediaBgOverlay: number
   standbyMediaBgLoop: boolean
+  standbyMediaBgPlaying: boolean
   standbyMediaBgMuted: boolean
   standbyAudioName: string | null
   standbyAudioPlaying: boolean
@@ -255,4 +256,4 @@ export type SyncMessage =
   | { type: 'PROJECTOR_PING'; senderId: string }
   | { type: 'PROJECTOR_PONG'; senderId: string }
   | { type: 'PROJECTOR_COMMAND'; command: 'NEXT_SLIDE' | 'PREV_SLIDE' }
-  | { type: 'MEDIA_ENDED'; target: 'stage' | 'audio' | 'standby-audio' }
+  | { type: 'MEDIA_ENDED'; target: 'stage' | 'audio' | 'standby-audio' | 'standby-video' }

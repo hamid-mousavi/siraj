@@ -60,6 +60,8 @@ export function useOperatorSync(): void {
           store.handleStageMediaEnded()
         } else if (message.target === 'audio') {
           store.setActiveAudioPlaying(false)
+        } else if (message.target === 'standby-video') {
+          store.setStandbyMediaBgPlaying(false)
         } else if (message.target === 'standby-audio') {
           store.setStandbyAudioPlaying(false)
         }
@@ -107,7 +109,7 @@ export function useOperatorSync(): void {
 export function useProjectorReceiver(): {
   payload: SyncPayload | null
   navigateSlide: (direction: 'next' | 'prev') => void
-  notifyMediaEnded: (target: 'stage' | 'audio' | 'standby-audio') => void
+  notifyMediaEnded: (target: 'stage' | 'audio' | 'standby-audio' | 'standby-video') => void
 } {
   const [payload, setPayload] = useState<SyncPayload | null>(() => loadSnapshot())
   const channelRef = useRef<ProjectorSyncChannel | null>(null)
@@ -178,7 +180,7 @@ export function useProjectorReceiver(): {
   }, [])
 
   const notifyMediaEnded = useCallback(
-    (target: 'stage' | 'audio' | 'standby-audio') => {
+    (target: 'stage' | 'audio' | 'standby-audio' | 'standby-video') => {
       channelRef.current?.send({ type: 'MEDIA_ENDED', target })
     },
     [],
