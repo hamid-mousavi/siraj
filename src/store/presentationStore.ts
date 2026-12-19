@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import { ALAVI_QUIZ } from '../data/alaviQuiz'
+import { OCCASION_PRESETS } from '../data/occasionPresets'
 import { DEFAULT_DUAS, loadCatalogDuaVerses } from '../data/defaultDuas'
 import {
   STANDBY_AUDIO_BLOB_KEY,
@@ -344,6 +345,7 @@ interface PresentationStore {
   setPrayerMedia: (duaId: string, verseId: string | undefined, patch: PrayerBackgroundMedia) => void
   setPrayerMediaPlaying: (playing: boolean) => void
   applyAlaviPreset: () => void
+  applyOccasionPreset: (id: string) => void
   startQuiz: () => void
   setQuizIndex: (index: number) => void
   revealQuiz: () => void
@@ -662,6 +664,13 @@ export const usePresentationStore = create<PresentationStore>((set, get) => ({
       standbyTitle: 'میلاد امیرالمؤمنین امام علی (ع) مبارک',
       standbySubtitle: 'جشن ولادت حضرت علی (ع) و روز پدر',
       tickerEnabled: true, tickerText: 'میلاد امیرالمؤمنین امام علی (ع) و روز پدر مبارک  ✦  اللهم صل علی محمد و آل محمد' }
+    persistSettings(next)
+    return { presentation: next }
+  }),
+  applyOccasionPreset: (id) => set((state) => {
+    const preset = OCCASION_PRESETS.find((item) => item.id === id)
+    if (!preset) return state
+    const next = { ...state.presentation, ...preset.settings }
     persistSettings(next)
     return { presentation: next }
   }),

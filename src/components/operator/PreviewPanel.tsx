@@ -1,3 +1,4 @@
+import { OCCASION_PRESETS } from '../../data/occasionPresets'
 import {
   Bookmark,
   Check,
@@ -186,6 +187,7 @@ export function PreviewPanel() {
 
   const presets = usePresentationStore((state) => state.presets)
   const applyAlaviPreset = usePresentationStore((state) => state.applyAlaviPreset)
+  const applyOccasionPreset = usePresentationStore((state) => state.applyOccasionPreset)
   const saveCurrentAsPreset = usePresentationStore((state) => state.saveCurrentAsPreset)
   const applyPreset = usePresentationStore((state) => state.applyPreset)
   const deletePreset = usePresentationStore((state) => state.deletePreset)
@@ -1499,6 +1501,17 @@ export function PreviewPanel() {
             <div className="mb-3 flex items-center justify-between gap-2 rounded-lg border border-emerald-500/30 bg-slate-950/60 p-2">
               <div><p className="text-xs font-bold text-emerald-200">جشن ولادت امام علی (ع)</p><p className="mt-1 text-[10px] text-slate-400">تم جشن، متن انتظار و زیرنویس؛ فایل‌ها حذف نمی‌شوند. پس‌زمینه اختصاصی انتظار، اگر فعال باشد، همچنان نمایش داده می‌شود.</p></div>
               <button type="button" onClick={() => { applyAlaviPreset(); setPresetFeedback('پروفایل جشن اعمال شد.') }} className="shrink-0 rounded-lg bg-emerald-500 px-3 py-1.5 text-xs font-bold text-slate-950">اعمال</button>
+            </div>
+            <p className="mb-2 text-[10px] leading-relaxed text-slate-400">
+              پروفایل‌های آماده تم، قلم و اندازه، رنگ متن، عنوان انتظار و زیرنویس را تغییر می‌دهند و پس‌زمینهٔ اصلی را خاموش می‌کنند؛ فایل‌ها و پروفایل‌های ذخیره‌شده حذف نمی‌شوند. پس‌زمینهٔ اختصاصی انتظار و تنظیمات اختصاصی اسلایدها ممکن است همچنان نمایش داده شوند.
+            </p>
+            <div className="mb-3 grid gap-2 sm:grid-cols-2">
+              {OCCASION_PRESETS.map((preset) => (
+                <div key={preset.id} className="flex items-center justify-between gap-2 rounded-lg border border-slate-700 bg-slate-950/60 p-2">
+                  <div><p className="text-xs font-bold text-slate-200">{preset.name}</p><p className="mt-1 text-[10px] text-slate-400">{preset.description}</p></div>
+                  <button type="button" onClick={() => { applyOccasionPreset(preset.id); setPresetFeedback(`پروفایل «${preset.name}» اعمال شد.`) }} className="shrink-0 rounded-lg bg-slate-700 px-3 py-1.5 text-xs font-bold text-white hover:bg-slate-600" aria-label={`اعمال پروفایل ${preset.name}`}>اعمال</button>
+                </div>
+              ))}
             </div>
             <form
               onSubmit={async (event) => {

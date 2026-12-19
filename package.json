@@ -9,7 +9,9 @@
     "lint": "oxlint",
     "preview": "vite preview",
     "test:legacy-colors": "node scripts/check-legacy-colors.mjs",
-    "test:alavi-quiz": "node scripts/test-alavi-quiz.mjs"
+    "test:alavi-quiz": "node scripts/test-alavi-quiz.mjs",
+    "test:prayer-catalog": "node scripts/test-prayer-catalog.mjs",
+    "test:occasion-presets": "node scripts/test-occasion-presets.mjs"
   },
   "dependencies": {
     "@fontsource/amiri": "^5.3.1",
