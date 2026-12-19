@@ -21,7 +21,7 @@ export function normalizeSearchText(input: string): string {
     .replace(/[\u0643\u06A9]/g, 'ک')
     .replace(/[\u0622\u0623\u0625\u0671]/g, 'ا')
     .replace(/\u0624/g, 'و')
-    .replace(/\u0629/g, 'ه')
+    .replace(/[\u0629\u06c1\u06c3]/g, 'ه')
     .replace(/\u200C/g, ' ')
     .replace(/\s+/g, ' ')
     .trim()

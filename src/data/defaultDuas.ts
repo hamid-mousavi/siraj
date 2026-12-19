@@ -200,6 +200,206 @@ export const DEFAULT_DUAS: Dua[] = [
     ],
   },
   {
+    id: 'dua-iftitah',
+    title: 'دعای افتتاح',
+    subtitle: 'متن عربی — ۱۸۹ فراز، بدون ترجمه فارسی',
+    category: 'dua',
+    isLazy: true,
+    isLoaded: false,
+    verseCount: 189,
+    verses: [{ id: 'ift-1', arabic: 'بِسْمِ اللهِ الرَّحْمٰنِ الرَّحِيْمِ' }],
+  },
+  {
+    id: 'munajat-amir-kufa',
+    title: 'مناجات امیرالمؤمنین (ع)',
+    subtitle: 'مناجات مسجد کوفه، شامل مولای یا مولای — متن عربی، بدون ترجمه فارسی',
+    category: 'monajat',
+    isLazy: true,
+    isLoaded: false,
+    verseCount: 68,
+    verses: [{ id: 'ma-1', arabic: 'اَللّٰهُمَّ اِنِّىْٓ اَسْئَلُكَ الْاَمَانَ يَوْمَ لَا يَنْفَعُ مَالٌ وَّلَا بَنُوْنَ' }],
+  },
+  {
+    id: "ziyarat-al-yasin",
+    title: "زیارت آل‌یاسین",
+    subtitle: "متن عربی — بدون ترجمه فارسی",
+    category: 'ziyarat',
+    isLazy: true,
+    isLoaded: false,
+    verseCount: 158,
+    verses: [{ id: "aly-1", arabic: "سَلَامٌ عَلٰى آلِ يٰسٓ" }],
+  },
+  {
+    id: "dua-mujir",
+    title: "دعای مجیر",
+    subtitle: "متن عربی — بدون ترجمه فارسی",
+    category: 'dua',
+    isLazy: true,
+    isLoaded: false,
+    verseCount: 96,
+    verses: [{ id: "muj-1", arabic: "بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِیْم" }],
+  },
+  {
+    id: "dua-arafa",
+    title: "دعای عرفه امام حسین (ع)",
+    subtitle: "متن عربی — بدون ترجمه فارسی",
+    category: 'dua',
+    isLazy: true,
+    isLoaded: false,
+    verseCount: 687,
+    verses: [{ id: "arf-1", arabic: "بِسْمِ اللهِ الرَّحْمٰنِ الرَّحِيْمِ" }],
+  },
+  {
+    id: "munajat-khams-ashar-1",
+    title: "مناجات تائبین",
+    subtitle: "مناجات خمس‌عشر — متن عربی، بدون ترجمه فارسی",
+    category: 'monajat',
+    isLazy: true,
+    isLoaded: false,
+    verseCount: 54,
+    verses: [{ id: "kha1-1", arabic: "بِسْمِ اللهِ الرَّحْمٰنِ الرَّحِيْمِ" }],
+  },
+  {
+    id: "munajat-khams-ashar-2",
+    title: "مناجات شاکین",
+    subtitle: "مناجات خمس‌عشر — متن عربی، بدون ترجمه فارسی",
+    category: 'monajat',
+    isLazy: true,
+    isLoaded: false,
+    verseCount: 40,
+    verses: [{ id: "kha2-1", arabic: "بِسْمِ اللهِ الرَّحْمٰنِ الرَّحِيْمِ" }],
+  },
+  {
+    id: "munajat-khams-ashar-3",
+    title: "مناجات خائفین",
+    subtitle: "مناجات خمس‌عشر — متن عربی، بدون ترجمه فارسی",
+    category: 'monajat',
+    isLazy: true,
+    isLoaded: false,
+    verseCount: 40,
+    verses: [{ id: "kha3-1", arabic: "بِسْمِ اللهِ الرَّحْمٰنِ الرَّحِيْمِ" }],
+  },
+  {
+    id: "munajat-khams-ashar-4",
+    title: "مناجات راجین",
+    subtitle: "مناجات خمس‌عشر — متن عربی، بدون ترجمه فارسی",
+    category: 'monajat',
+    isLazy: true,
+    isLoaded: false,
+    verseCount: 36,
+    verses: [{ id: "kha4-1", arabic: "بِسْمِ اللهِ الرَّحْمٰنِ الرَّحِيْمِ" }],
+  },
+  {
+    id: "munajat-khams-ashar-5",
+    title: "مناجات راغبین",
+    subtitle: "مناجات خمس‌عشر — متن عربی، بدون ترجمه فارسی",
+    category: 'monajat',
+    isLazy: true,
+    isLoaded: false,
+    verseCount: 41,
+    verses: [{ id: "kha5-1", arabic: "بِسْمِ اللهِ الرَّحْمٰنِ الرَّحِيْمِ" }],
+  },
+  {
+    id: "munajat-khams-ashar-6",
+    title: "مناجات شاکرین",
+    subtitle: "مناجات خمس‌عشر — متن عربی، بدون ترجمه فارسی",
+    category: 'monajat',
+    isLazy: true,
+    isLoaded: false,
+    verseCount: 36,
+    verses: [{ id: "kha6-1", arabic: "بِسْمِ اللهِ الرَّحْمٰنِ الرَّحِيْمِ" }],
+  },
+  {
+    id: "munajat-khams-ashar-7",
+    title: "مناجات مطیعین",
+    subtitle: "مناجات خمس‌عشر — متن عربی، بدون ترجمه فارسی",
+    category: 'monajat',
+    isLazy: true,
+    isLoaded: false,
+    verseCount: 28,
+    verses: [{ id: "kha7-1", arabic: "بِسْمِ اللهِ الرَّحْمٰنِ الرَّحِيْمِ" }],
+  },
+  {
+    id: "munajat-khams-ashar-8",
+    title: "مناجات مریدین",
+    subtitle: "مناجات خمس‌عشر — متن عربی، بدون ترجمه فارسی",
+    category: 'monajat',
+    isLazy: true,
+    isLoaded: false,
+    verseCount: 61,
+    verses: [{ id: "kha8-1", arabic: "بِسْمِ اللهِ الرَّحْمٰنِ الرَّحِيْمِ" }],
+  },
+  {
+    id: "munajat-khams-ashar-9",
+    title: "مناجات محبین",
+    subtitle: "مناجات خمس‌عشر — متن عربی، بدون ترجمه فارسی",
+    category: 'monajat',
+    isLazy: true,
+    isLoaded: false,
+    verseCount: 48,
+    verses: [{ id: "kha9-1", arabic: "بِسْمِ اللهِ الرَّحْمٰنِ الرَّحِيْمِ" }],
+  },
+  {
+    id: "munajat-khams-ashar-10",
+    title: "مناجات متوسلین",
+    subtitle: "مناجات خمس‌عشر — متن عربی، بدون ترجمه فارسی",
+    category: 'monajat',
+    isLazy: true,
+    isLoaded: false,
+    verseCount: 26,
+    verses: [{ id: "kha10-1", arabic: "بِسْمِ اللهِ الرَّحْمٰنِ الرَّحِيْمِ" }],
+  },
+  {
+    id: "munajat-khams-ashar-11",
+    title: "مناجات مفتقرین",
+    subtitle: "مناجات خمس‌عشر — متن عربی، بدون ترجمه فارسی",
+    category: 'monajat',
+    isLazy: true,
+    isLoaded: false,
+    verseCount: 50,
+    verses: [{ id: "kha11-1", arabic: "بِسْمِ اللهِ الرَّحْمٰنِ الرَّحِيْمِ" }],
+  },
+  {
+    id: "munajat-khams-ashar-12",
+    title: "مناجات عارفین",
+    subtitle: "مناجات خمس‌عشر — متن عربی، بدون ترجمه فارسی",
+    category: 'monajat',
+    isLazy: true,
+    isLoaded: false,
+    verseCount: 40,
+    verses: [{ id: "kha12-1", arabic: "بِسْمِ اللهِ الرَّحْمٰنِ الرَّحِيْمِ" }],
+  },
+  {
+    id: "munajat-khams-ashar-13",
+    title: "مناجات ذاکرین",
+    subtitle: "مناجات خمس‌عشر — متن عربی، بدون ترجمه فارسی",
+    category: 'monajat',
+    isLazy: true,
+    isLoaded: false,
+    verseCount: 39,
+    verses: [{ id: "kha13-1", arabic: "بِسْمِ اللهِ الرَّحْمٰنِ الرَّحِيْمِ" }],
+  },
+  {
+    id: "munajat-khams-ashar-14",
+    title: "مناجات معتصمین",
+    subtitle: "مناجات خمس‌عشر — متن عربی، بدون ترجمه فارسی",
+    category: 'monajat',
+    isLazy: true,
+    isLoaded: false,
+    verseCount: 36,
+    verses: [{ id: "kha14-1", arabic: "بِسْمِ اللهِ الرَّحْمٰنِ الرَّحِيْمِ" }],
+  },
+  {
+    id: "munajat-khams-ashar-15",
+    title: "مناجات زاهدین",
+    subtitle: "مناجات خمس‌عشر — متن عربی، بدون ترجمه فارسی",
+    category: 'monajat',
+    isLazy: true,
+    isLoaded: false,
+    verseCount: 24,
+    verses: [{ id: "kha15-1", arabic: "بِسْمِ اللهِ الرَّحْمٰنِ الرَّحِيْمِ" }],
+  },
+  {
     id: 'dhikr-ceremony',
     title: 'اذکار و اسلایدهای مراسم',
     subtitle: 'تک‌اسلایدهای آماده برای بین برنامه‌ها',
@@ -242,6 +442,86 @@ export const DEFAULT_DUAS: Dua[] = [
 
 export async function loadCatalogDuaVerses(duaId: string): Promise<Verse[] | null> {
   switch (duaId) {
+    case 'ziyarat-al-yasin': {
+      const mod = await import('./catalog/alYasin')
+      return mod.AL_YASIN_VERSES
+    }
+    case 'dua-mujir': {
+      const mod = await import('./catalog/mujir')
+      return mod.MUJIR_VERSES
+    }
+    case 'dua-arafa': {
+      const mod = await import('./catalog/arafa')
+      return mod.ARAFA_VERSES
+    }
+    case 'munajat-khams-ashar-1': {
+      const mod = await import('./catalog/khamsAshar1')
+      return mod.KHAMS_ASHAR_1_VERSES
+    }
+    case 'munajat-khams-ashar-2': {
+      const mod = await import('./catalog/khamsAshar2')
+      return mod.KHAMS_ASHAR_2_VERSES
+    }
+    case 'munajat-khams-ashar-3': {
+      const mod = await import('./catalog/khamsAshar3')
+      return mod.KHAMS_ASHAR_3_VERSES
+    }
+    case 'munajat-khams-ashar-4': {
+      const mod = await import('./catalog/khamsAshar4')
+      return mod.KHAMS_ASHAR_4_VERSES
+    }
+    case 'munajat-khams-ashar-5': {
+      const mod = await import('./catalog/khamsAshar5')
+      return mod.KHAMS_ASHAR_5_VERSES
+    }
+    case 'munajat-khams-ashar-6': {
+      const mod = await import('./catalog/khamsAshar6')
+      return mod.KHAMS_ASHAR_6_VERSES
+    }
+    case 'munajat-khams-ashar-7': {
+      const mod = await import('./catalog/khamsAshar7')
+      return mod.KHAMS_ASHAR_7_VERSES
+    }
+    case 'munajat-khams-ashar-8': {
+      const mod = await import('./catalog/khamsAshar8')
+      return mod.KHAMS_ASHAR_8_VERSES
+    }
+    case 'munajat-khams-ashar-9': {
+      const mod = await import('./catalog/khamsAshar9')
+      return mod.KHAMS_ASHAR_9_VERSES
+    }
+    case 'munajat-khams-ashar-10': {
+      const mod = await import('./catalog/khamsAshar10')
+      return mod.KHAMS_ASHAR_10_VERSES
+    }
+    case 'munajat-khams-ashar-11': {
+      const mod = await import('./catalog/khamsAshar11')
+      return mod.KHAMS_ASHAR_11_VERSES
+    }
+    case 'munajat-khams-ashar-12': {
+      const mod = await import('./catalog/khamsAshar12')
+      return mod.KHAMS_ASHAR_12_VERSES
+    }
+    case 'munajat-khams-ashar-13': {
+      const mod = await import('./catalog/khamsAshar13')
+      return mod.KHAMS_ASHAR_13_VERSES
+    }
+    case 'munajat-khams-ashar-14': {
+      const mod = await import('./catalog/khamsAshar14')
+      return mod.KHAMS_ASHAR_14_VERSES
+    }
+    case 'munajat-khams-ashar-15': {
+      const mod = await import('./catalog/khamsAshar15')
+      return mod.KHAMS_ASHAR_15_VERSES
+    }
+    case 'dua-iftitah': {
+      const mod = await import('./catalog/iftitah')
+      return mod.IFTITAH_VERSES
+    }
+    case 'munajat-amir-kufa': {
+      const mod = await import('./catalog/munajatAmir')
+      return mod.MUNAJAT_AMIR_VERSES
+    }
     case 'dua-kumayl': {
       const mod = await import('./catalog/kumayl')
       return mod.KUMAYL_VERSES

@@ -33,6 +33,7 @@ import { OfflineIndicator, PWAInstallButton } from '../components/common/PWAStat
 import { PWAUpdateBanner } from '../components/common/PWAUpdateBanner'
 import { StorageErrorBanner } from '../components/common/StorageErrorBanner'
 import { WakeLockToggle } from '../components/common/WakeLockToggle'
+import { CeremonyTools } from '../components/operator/CeremonyTools'
 import { CustomDuaModal } from '../components/operator/CustomDuaModal'
 import { LibrarySidebar } from '../components/operator/LibrarySidebar'
 import { HelpGuide } from '../components/operator/HelpGuide'
@@ -130,6 +131,7 @@ export function OperatorPage() {
 
   const [isQuizOpen, setIsQuizOpen] = useState(false)
   const closeQuiz = useCallback(() => setIsQuizOpen(false), [])
+  const [isToolsOpen, setIsToolsOpen] = useState(false)
   const [isHelpOpen, setIsHelpOpen] = useState(false)
   const closeHelp = useCallback(() => setIsHelpOpen(false), [])
   const [isAddModalOpen, setIsAddModalOpen] = useState(false)
@@ -188,7 +190,7 @@ export function OperatorPage() {
   }, [])
 
   useOperatorSync()
-  useKeyboardNav(isAddModalOpen || isHelpOpen || isQuizOpen || displayMode === 'quiz', handleFocusSearch)
+  useKeyboardNav(isAddModalOpen || isHelpOpen || isToolsOpen || isQuizOpen || displayMode === 'quiz', handleFocusSearch)
 
   const projectorUrl =
     typeof window !== 'undefined'
@@ -507,6 +509,7 @@ export function OperatorPage() {
         </div>
 
         <div className="flex items-center gap-1.5 sm:gap-2">
+          <button type="button" onClick={() => setIsToolsOpen(true)} aria-label="ابزار مراسم" title="جست‌وجو، تمرین و ابزار مراسم" className="rounded-xl border border-amber-500 bg-slate-900 px-2 py-2 text-xs font-bold text-amber-300">ابزار مراسم</button>
           <button type="button" onClick={() => setIsHelpOpen(true)} aria-label="باز کردن راهنما" title="راهنمای استفاده از سراج" className="inline-flex shrink-0 items-center justify-center rounded-xl border border-slate-700 bg-slate-900 p-2 text-sky-300 transition hover:border-sky-500/60 hover:text-sky-200 focus-visible:outline-2 focus-visible:outline-amber-400">
             <Info className="h-4 w-4" />
           </button>
@@ -534,6 +537,7 @@ export function OperatorPage() {
         </div>
       </header>
 
+      {isToolsOpen && <CeremonyTools onClose={() => setIsToolsOpen(false)} />}
       {isHelpOpen && <HelpGuide onClose={closeHelp} />}
       {isQuizOpen && <QuizPanel onClose={closeQuiz} />}
 
