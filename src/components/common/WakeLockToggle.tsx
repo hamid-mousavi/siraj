@@ -52,7 +52,7 @@ export function WakeLockToggle({ variant = 'header' }: WakeLockToggleProps) {
       }`}
     >
       <Sun className="h-3.5 w-3.5" />
-      <span className="hidden xl:inline">
+      <span>
         {enabled ? 'نمایشگر روشن' : 'روشن نگه‌داشتن نمایشگر'}
       </span>
     </button>

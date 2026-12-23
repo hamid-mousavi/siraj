@@ -9,6 +9,7 @@ import {
   Maximize,
   Maximize2,
   Megaphone,
+  Monitor,
   Music,
   Palette,
   Pause,
@@ -42,7 +43,7 @@ import type {
 } from '../../types/dua'
 import { ProjectorCanvas } from '../projector/ProjectorCanvas'
 
-type PanelTab = 'ceremony' | 'typography' | 'media' | 'presets'
+type PanelTab = 'display' | 'typography' | 'media' | 'presets'
 
 const TICKER_PRESETS = [
   'لطفاً تلفن همراه خود را در حالت سکوت قرار دهید  ✦  التماس دعا',
@@ -151,6 +152,7 @@ export function PreviewPanel() {
     (state) => state.setStandbyAudioVolume,
   )
   const setSafeMargin = usePresentationStore((state) => state.setSafeMargin)
+  const projectorConnected = usePresentationStore((state) => state.projectorConnected)
 
   const setFontScale = usePresentationStore((state) => state.setFontScale)
   const setPersianFontScale = usePresentationStore((state) => state.setPersianFontScale)
@@ -205,13 +207,14 @@ export function PreviewPanel() {
   )
   const setAutoAdvanceLoop = usePresentationStore((state) => state.setAutoAdvanceLoop)
 
-  const [activeTab, setActiveTab] = useState<PanelTab>('ceremony')
+  const [activeTab, setActiveTab] = useState<PanelTab>('display')
   const [showNextPreview, setShowNextPreview] = useState(false)
   const [expandedModalOpen, setExpandedModalOpen] = useState(false)
   const [fontFeedback, setFontFeedback] = useState<string | null>(null)
   const [targetTimeInput, setTargetTimeInput] = useState('20:30')
   const [presetNameInput, setPresetNameInput] = useState('')
   const [presetFeedback, setPresetFeedback] = useState<string | null>(null)
+  const [activeProfileId, setActiveProfileId] = useState<string | null>(null)
   const [pendingDeletePreset, setPendingDeletePreset] = useState<{
     id: string
     name: string
@@ -271,20 +274,22 @@ export function PreviewPanel() {
       <div className="grid flex-1 grid-cols-4 gap-1 rounded-xl border border-slate-800 bg-slate-950/75 p-1">
         <button
           type="button"
-          onClick={() => setActiveTab('ceremony')}
-          className={`flex items-center justify-center gap-1 rounded-lg py-1.5 text-[10px] font-bold transition ${
-            activeTab === 'ceremony'
+          onClick={() => setActiveTab('display')}
+          aria-pressed={activeTab === 'display'}
+          className={`flex min-h-10 flex-col items-center justify-center gap-0.5 rounded-lg py-1 text-xs font-bold transition ${
+            activeTab === 'display'
               ? 'bg-amber-500 text-slate-950'
               : 'text-slate-400 hover:text-slate-200'
           }`}
         >
-          <Megaphone className="h-3 w-3" />
-          <span>زیرنویس</span>
+          <Monitor className="h-4 w-4" />
+          <span>نمایش</span>
         </button>
         <button
           type="button"
           onClick={() => setActiveTab('typography')}
-          className={`flex items-center justify-center gap-1 rounded-lg py-1.5 text-[10px] font-bold transition ${
+          aria-pressed={activeTab === 'typography'}
+          className={`flex min-h-10 flex-col items-center justify-center gap-0.5 rounded-lg py-1 text-xs font-bold transition ${
             activeTab === 'typography'
               ? 'bg-amber-500 text-slate-950'
               : 'text-slate-400 hover:text-slate-200'
@@ -296,7 +301,8 @@ export function PreviewPanel() {
         <button
           type="button"
           onClick={() => setActiveTab('media')}
-          className={`flex items-center justify-center gap-1 rounded-lg py-1.5 text-[10px] font-bold transition ${
+          aria-pressed={activeTab === 'media'}
+          className={`flex min-h-10 flex-col items-center justify-center gap-0.5 rounded-lg py-1 text-xs font-bold transition ${
             activeTab === 'media'
               ? 'bg-amber-500 text-slate-950'
               : 'text-slate-400 hover:text-slate-200'
@@ -308,7 +314,8 @@ export function PreviewPanel() {
         <button
           type="button"
           onClick={() => setActiveTab('presets')}
-          className={`relative flex items-center justify-center gap-1 rounded-lg py-1.5 text-[10px] font-bold transition ${
+          aria-pressed={activeTab === 'presets'}
+          className={`relative flex min-h-10 flex-col items-center justify-center gap-0.5 rounded-lg py-1 text-xs font-bold transition ${
             activeTab === 'presets'
               ? 'bg-amber-500 text-slate-950'
               : 'text-slate-400 hover:text-slate-200'
@@ -337,8 +344,11 @@ export function PreviewPanel() {
 
   const settingsTabContent = (
     <>
-      {activeTab === 'ceremony' && (
+      {activeTab === 'display' && (
         <div className="space-y-3">
+          <details className="rounded-xl border border-slate-800 bg-slate-950/60 p-3">
+            <summary className="cursor-pointer text-sm font-bold text-slate-300">زیرنویس و صفحه انتظار</summary>
+            <div className="mt-3 space-y-3">
           <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-3">
             <div className="mb-2 flex items-center justify-between">
               <div className="flex items-center gap-1.5 text-xs font-bold text-slate-200">
@@ -760,6 +770,8 @@ export function PreviewPanel() {
               </div>
             </div>
           </div>
+            </div>
+          </details>
         </div>
       )}
 
@@ -1494,22 +1506,19 @@ export function PreviewPanel() {
               <Bookmark className="h-3.5 w-3.5 text-amber-400" />
               <span>پروفایل‌های مراسم / موکب</span>
             </div>
-            <p className="mb-2.5 text-[10px] leading-relaxed text-slate-400">
-              تم، فونت، ابعاد متن، حاشیه امن، زیرنویس، پس‌زمینه و لوگوی فعلی را با یک نام ذخیره کنید تا در مراسم‌های بعدی با یک کلیک آماده شود.
-            </p>
-
-            <div className="mb-3 flex items-center justify-between gap-2 rounded-lg border border-emerald-500/30 bg-slate-950/60 p-2">
-              <div><p className="text-xs font-bold text-emerald-200">جشن ولادت امام علی (ع)</p><p className="mt-1 text-[10px] text-slate-400">تم جشن، متن انتظار و زیرنویس؛ فایل‌ها حذف نمی‌شوند. پس‌زمینه اختصاصی انتظار، اگر فعال باشد، همچنان نمایش داده می‌شود.</p></div>
-              <button type="button" onClick={() => { applyAlaviPreset(); setPresetFeedback('پروفایل جشن اعمال شد.') }} className="shrink-0 rounded-lg bg-emerald-500 px-3 py-1.5 text-xs font-bold text-slate-950">اعمال</button>
-            </div>
-            <p className="mb-2 text-[10px] leading-relaxed text-slate-400">
-              پروفایل‌های آماده تم، قلم و اندازه، رنگ متن، عنوان انتظار و زیرنویس را تغییر می‌دهند و پس‌زمینهٔ اصلی را خاموش می‌کنند؛ فایل‌ها و پروفایل‌های ذخیره‌شده حذف نمی‌شوند. پس‌زمینهٔ اختصاصی انتظار و تنظیمات اختصاصی اسلایدها ممکن است همچنان نمایش داده شوند.
-            </p>
-            <div className="mb-3 grid gap-2 sm:grid-cols-2">
+            <div className="mb-3 grid gap-2">
+              <div className="flex items-center justify-between gap-2 rounded-lg border border-slate-700 bg-slate-950/60 p-2">
+                <span className="text-xs font-bold text-slate-200">جشن ولادت امام علی (ع)</span>
+                <button type="button" aria-pressed={activeProfileId === 'alavi'} onClick={() => { applyAlaviPreset(); setActiveProfileId('alavi'); setPresetFeedback(null) }} className={`shrink-0 rounded-lg px-3 py-1.5 text-xs font-bold ${activeProfileId === 'alavi' ? 'bg-emerald-500 text-slate-950' : 'bg-slate-700 text-white hover:bg-slate-600'}`}>
+                  {activeProfileId === 'alavi' ? 'فعال' : 'اعمال'}
+                </button>
+              </div>
               {OCCASION_PRESETS.map((preset) => (
                 <div key={preset.id} className="flex items-center justify-between gap-2 rounded-lg border border-slate-700 bg-slate-950/60 p-2">
-                  <div><p className="text-xs font-bold text-slate-200">{preset.name}</p><p className="mt-1 text-[10px] text-slate-400">{preset.description}</p></div>
-                  <button type="button" onClick={() => { applyOccasionPreset(preset.id); setPresetFeedback(`پروفایل «${preset.name}» اعمال شد.`) }} className="shrink-0 rounded-lg bg-slate-700 px-3 py-1.5 text-xs font-bold text-white hover:bg-slate-600" aria-label={`اعمال پروفایل ${preset.name}`}>اعمال</button>
+                  <span className="text-xs font-bold text-slate-200">{preset.name}</span>
+                  <button type="button" aria-pressed={activeProfileId === `occasion:${preset.id}`} onClick={() => { applyOccasionPreset(preset.id); setActiveProfileId(`occasion:${preset.id}`); setPresetFeedback(null) }} className={`shrink-0 rounded-lg px-3 py-1.5 text-xs font-bold ${activeProfileId === `occasion:${preset.id}` ? 'bg-emerald-500 text-slate-950' : 'bg-slate-700 text-white hover:bg-slate-600'}`} aria-label={`${activeProfileId === `occasion:${preset.id}` ? 'پروفایل فعال' : 'اعمال پروفایل'} ${preset.name}`}>
+                    {activeProfileId === `occasion:${preset.id}` ? 'فعال' : 'اعمال'}
+                  </button>
                 </div>
               ))}
             </div>
@@ -1563,24 +1572,20 @@ export function PreviewPanel() {
                       <div className="truncate text-xs font-bold text-slate-100">
                         {preset.name}
                       </div>
-                      <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[10px] text-slate-400">
-                        <span>{preset.settings.versesPerSlide} فراز</span>
-                        {preset.hasBackground && <span>• پس‌زمینه</span>}
-                        {preset.hasLogo && <span>• لوگو</span>}
-                      </div>
                     </div>
                     <div className="flex shrink-0 items-center gap-1">
                       <button
                         type="button"
                         onClick={async () => {
                           await applyPreset(preset.id)
-                          setPresetFeedback(`پروفایل «${preset.name}» اعمال شد.`)
-                          window.setTimeout(() => setPresetFeedback(null), 3000)
+                          setActiveProfileId(`saved:${preset.id}`)
+                          setPresetFeedback(null)
                         }}
-                        className="inline-flex items-center gap-1 rounded-md bg-amber-500/15 px-2 py-1 text-[10px] font-bold text-amber-300 transition hover:bg-amber-500/25"
+                        aria-pressed={activeProfileId === `saved:${preset.id}`}
+                        className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-bold transition ${activeProfileId === `saved:${preset.id}` ? 'bg-emerald-500 text-slate-950' : 'bg-slate-700 text-white hover:bg-slate-600'}`}
                       >
                         <Check className="h-3 w-3" />
-                        <span>اعمال</span>
+                        <span>{activeProfileId === `saved:${preset.id}` ? 'فعال' : 'اعمال'}</span>
                       </button>
                       <button
                         type="button"
@@ -1605,23 +1610,27 @@ export function PreviewPanel() {
 
   return (
     <aside className="flex h-full min-h-0 flex-col border-r border-slate-800/90 bg-slate-900/75">
-      <div className="shrink-0 space-y-2.5 border-b border-slate-800/80 bg-slate-900/90 p-3 pb-2.5">
+      <div className="shrink-0 space-y-3 border-b border-slate-800/80 bg-slate-900/90 p-3">
         <div>
-          <div className="mb-1.5 flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-300">پیش‌نمایش خروجی پروژکتور</span>
+          <div className="mb-2 flex flex-wrap items-center justify-between gap-1.5">
+            <span className="text-sm font-bold text-slate-200">پیش‌نمایش خروجی</span>
             <span
-              className={`rounded-full border px-2 py-0.5 text-[10px] font-bold ${modeBadge.classes}`}
+              className={`rounded-full border px-2.5 py-0.5 text-xs font-bold ${modeBadge.classes}`}
             >
               {modeBadge.label}
             </span>
           </div>
-          <div className="mx-auto aspect-video w-full max-w-[400px] overflow-hidden rounded-xl border border-slate-700/90 bg-black shadow-lg shadow-black/50 lg:max-w-none">
+          <div className="mx-auto aspect-video w-full max-w-[560px] overflow-hidden rounded-xl border border-slate-700/90 bg-black shadow-lg shadow-black/50 lg:max-w-none">
             <ProjectorCanvas
               presentation={presentation}
               activeDua={activeDua}
               assets={mediaAssets}
               isPreview
             />
+          </div>
+          <div className="mt-2 flex items-center gap-1.5 text-xs text-slate-400">
+            <span className={`h-2 w-2 rounded-full ${projectorConnected ? 'bg-emerald-400' : 'bg-slate-600'}`} />
+            {projectorConnected ? 'پروژکتور متصل است' : 'در انتظار اتصال پروژکتور'}
           </div>
         </div>
 

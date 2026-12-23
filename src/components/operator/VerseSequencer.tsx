@@ -158,17 +158,17 @@ export function VerseSequencer({
 
   return (
     <section className="flex h-full min-w-0 flex-col bg-slate-950/60">
-      <div className="space-y-2 border-b border-slate-800/90 bg-slate-900/60 px-3 py-2.5">
-        {activeDua && <details className="rounded-lg border border-slate-800 p-2"><summary className="cursor-pointer text-xs font-bold text-sky-200">صوت و ویدئوی پس‌زمینه کل دعا</summary><div className="mt-2"><PrayerMediaSettings duaId={activeDua.id} /></div></details>}
-        <div className="flex flex-wrap items-center justify-between gap-2">
+      <div className="flex flex-col gap-2.5 border-b border-slate-800/90 bg-slate-900/60 px-3 py-3">
+        {activeDua && <details className="order-last rounded-lg border border-slate-800 px-2.5 py-1.5"><summary className="cursor-pointer text-xs font-semibold text-slate-400">صوت و ویدئوی پس‌زمینه کل دعا</summary><div className="mt-2"><PrayerMediaSettings duaId={activeDua.id} /></div></details>}
+        <div className="flex flex-col gap-2">
           <div className="flex min-w-0 flex-1 items-center gap-2">
             <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <h2 className="truncate text-sm font-extrabold text-white sm:text-base">
+                <h2 className="truncate text-base font-extrabold text-white sm:text-lg">
                   {activeDua?.title ?? 'دعایی انتخاب نشده'}
                 </h2>
                 {totalVerses > 0 && (
-                  <span className="shrink-0 rounded-md bg-slate-800 px-1.5 py-0.5 text-[10px] font-semibold text-slate-400 tabular-nums">
+                  <span className="shrink-0 rounded-md bg-slate-800 px-2 py-0.5 text-xs font-semibold text-slate-300 tabular-nums">
                     {activeStart + 1} / {totalVerses}
                   </span>
                 )}
@@ -179,7 +179,7 @@ export function VerseSequencer({
             </div>
           </div>
 
-          <div className="flex shrink-0 flex-wrap items-center gap-1.5">
+              <div className="flex shrink-0 flex-wrap items-center gap-2">
             {activeDua && (
               <>
                 {activeDua.isCustom ? (
@@ -191,7 +191,7 @@ export function VerseSequencer({
                       className="inline-flex items-center gap-1 rounded-lg border border-amber-500/40 bg-amber-500/10 px-2 py-1 text-[11px] font-semibold text-amber-300 transition hover:bg-amber-500/20"
                     >
                       <Pencil className="h-3 w-3" />
-                      <span className="hidden sm:inline">ویرایش</span>
+                    <span>ویرایش</span>
                     </button>
                   )
                 ) : (
@@ -203,7 +203,7 @@ export function VerseSequencer({
                       className="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-800/70 px-2 py-1 text-[11px] font-medium text-slate-300 transition hover:border-sky-500/50 hover:text-sky-200"
                     >
                       <Copy className="h-3 w-3" />
-                      <span className="hidden xl:inline">شخصی‌سازی</span>
+                      <span>شخصی‌سازی</span>
                     </button>
                   )
                 )}
@@ -258,7 +258,7 @@ export function VerseSequencer({
               title="تعداد فراز در هر اسلاید"
               className="flex items-center rounded-lg border border-slate-700/80 bg-slate-950/70 p-0.5 text-[11px]"
             >
-              <span className="hidden px-1.5 text-[10px] text-slate-400 sm:inline">
+              <span className="px-1.5 text-xs text-slate-400">
                 فراز:
               </span>
               {([1, 2, 3] as const).map((count) => (
@@ -281,7 +281,8 @@ export function VerseSequencer({
               <button
                 type="button"
                 onClick={() => setAppearanceOpen((prev) => !prev)}
-                className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition ${
+                aria-expanded={appearanceOpen}
+                className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-semibold transition ${
                   appearanceOpen
                     ? 'border-amber-500 bg-amber-500/15 text-amber-200'
                     : 'border-slate-700 bg-slate-800/80 text-slate-200 hover:border-slate-600 hover:bg-slate-800'
@@ -292,7 +293,7 @@ export function VerseSequencer({
                   className="h-2 w-2 rounded-full"
                 />
                 <SlidersHorizontal className="h-3.5 w-3.5 text-amber-400" />
-                <span className="hidden sm:inline">ظاهر سریع</span>
+                <span>ظاهر سریع</span>
                 <span className="rounded bg-slate-950/80 px-1 text-[10px] text-slate-400 tabular-nums">
                   {Math.round(presentation.fontScale * 100)}%
                 </span>
@@ -485,7 +486,7 @@ export function VerseSequencer({
         </div>
       </div>
 
-      <div className="flex-1 space-y-2 overflow-y-auto p-3">
+      <div className="flex-1 space-y-3 overflow-y-auto p-3">
         {isLoadingActiveDua && (
           <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-200">
             در حال بارگذاری متن کامل دعا...
@@ -526,11 +527,11 @@ export function VerseSequencer({
                     setVerseIndex(idx)
                   }
                 }}
-                className={`w-full cursor-pointer rounded-xl border p-3 text-right transition ${
+                className={`w-full cursor-pointer rounded-xl border p-3.5 text-right transition focus-visible:outline-2 focus-visible:outline-amber-400 sm:p-4 ${
                   isActive
-                    ? 'border-amber-500 bg-amber-500/12 shadow-md shadow-amber-950/30'
+                    ? 'border-amber-500 border-s-4 bg-amber-500/12 shadow-md shadow-amber-950/30'
                     : isNext
-                      ? 'border-sky-500/40 bg-sky-500/5 hover:border-sky-400/60 hover:bg-slate-900'
+                      ? 'border-sky-500/50 border-s-4 bg-sky-500/5 hover:border-sky-400/60 hover:bg-slate-900'
                       : 'border-slate-800/80 bg-slate-900/45 hover:border-slate-700 hover:bg-slate-900'
                 }`}
               >
@@ -548,12 +549,12 @@ export function VerseSequencer({
                       {idx + 1}
                     </span>
                     {isActive && (
-                      <span className="rounded-full bg-emerald-500/20 px-2 py-0.5 text-[10px] font-bold text-emerald-300">
-                        روی پرده
+                      <span className="rounded-full bg-amber-500/20 px-2.5 py-0.5 text-xs font-bold text-amber-200">
+                        {presentation.displayMode === 'live' ? 'روی پرده' : 'فراز انتخاب‌شده'}
                       </span>
                     )}
                     {!isActive && isNext && (
-                      <span className="rounded-full bg-sky-500/15 px-2 py-0.5 text-[10px] font-semibold text-sky-300">
+                      <span className="rounded-full bg-sky-500/15 px-2.5 py-0.5 text-xs font-semibold text-sky-300">
                         اسلاید بعدی
                       </span>
                     )}
@@ -608,7 +609,7 @@ export function VerseSequencer({
                   </p>
                 )}
                 {verse.persian && (
-                  <p className="mt-1 whitespace-pre-line text-xs leading-6 text-slate-300/90">
+                  <p className="mt-2 whitespace-pre-line text-sm leading-7 text-slate-300">
                     {verse.persian}
                   </p>
                 )}
@@ -625,18 +626,20 @@ export function VerseSequencer({
               type="button"
               disabled={presentation.verseIndex <= 0}
               onClick={prevSlide}
-              className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-slate-700 bg-slate-800 px-3.5 py-2.5 text-xs font-bold text-slate-100 transition hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-40 sm:flex-none sm:py-2"
+              className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-800 px-4 py-2.5 text-sm font-bold text-slate-100 transition hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-40 sm:flex-none"
             >
               <ChevronRight className="h-4 w-4" />
               <span>فراز قبلی</span>
+              <kbd dir="ltr" className="hidden rounded bg-slate-700 px-1.5 py-0.5 text-[10px] font-medium text-slate-300 sm:inline">PgUp</kbd>
             </button>
             <button
               type="button"
               disabled={nextStart >= totalVerses}
               onClick={nextSlide}
-              className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-amber-500 px-4 py-2.5 text-xs font-extrabold text-slate-950 shadow-sm shadow-amber-500/20 transition hover:bg-amber-400 disabled:cursor-not-allowed disabled:opacity-40 sm:flex-none sm:py-2"
+              className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-amber-500 px-5 py-2.5 text-sm font-extrabold text-slate-950 shadow-sm shadow-amber-500/20 transition hover:bg-amber-400 disabled:cursor-not-allowed disabled:opacity-40 sm:flex-none"
             >
               <span>فراز بعدی</span>
+              <kbd dir="ltr" className="hidden rounded bg-slate-950/15 px-1.5 py-0.5 text-[10px] font-medium sm:inline">Space</kbd>
               <ChevronLeft className="h-4 w-4" />
             </button>
           </div>

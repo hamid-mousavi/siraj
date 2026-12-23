@@ -29,7 +29,9 @@ export function useKeyboardNav(disabled = false, onFocusSearch?: () => void): vo
     if (disabled) return
 
     const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.defaultPrevented) return
       if (isEditableElement(event.target)) return
+      if (event.key === ' ' && event.target instanceof HTMLElement && event.target.closest('button, [role="button"]')) return
       if (event.ctrlKey || event.metaKey || event.altKey) return
 
       switch (event.key) {

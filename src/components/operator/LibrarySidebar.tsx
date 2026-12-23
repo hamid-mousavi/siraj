@@ -12,11 +12,12 @@ import {
   Plus,
   Search,
   SkipForward,
+  Star,
   Trash2,
   Upload,
   X,
 } from 'lucide-react'
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { ConfirmDialog } from '../common/ConfirmDialog'
 import { CATEGORY_LABELS } from '../../data/themes'
 import {
@@ -47,6 +48,17 @@ const CATEGORIES: Array<'all' | DuaCategory> = [
   'dhikr',
 ]
 
+const FAVORITES_KEY = 'siraj-library-favorites-v1'
+
+function loadFavoriteIds(): string[] {
+  try {
+    const saved: unknown = JSON.parse(localStorage.getItem(FAVORITES_KEY) ?? '[]')
+    return Array.isArray(saved) ? saved.filter((id): id is string => typeof id === 'string') : []
+  } catch {
+    return []
+  }
+}
+
 export function LibrarySidebar({
   onOpenAddModal,
   onEditDua,
@@ -74,11 +86,59 @@ export function LibrarySidebar({
   const [tab, setTab] = useState<SidebarTab>('library')
   const [query, setQuery] = useState('')
   const [selectedCategory, setSelectedCategory] = useState<'all' | DuaCategory>('all')
+  const [favoriteIds, setFavoriteIds] = useState<string[]>(loadFavoriteIds)
+  const [favoritesOnly, setFavoritesOnly] = useState(false)
+  const [searchLoading, setSearchLoading] = useState(false)
   const [importFeedback, setImportFeedback] = useState<string | null>(null)
   const [queueFeedback, setQueueFeedback] = useState<string | null>(null)
   const [pendingDeleteDua, setPendingDeleteDua] = useState<Dua | null>(null)
   const [confirmClearPlaylist, setConfirmClearPlaylist] = useState(false)
   const fileInputRef = useRef<HTMLInputElement | null>(null)
+  const libraryListRef = useRef<HTMLDivElement | null>(null)
+  const searchLoadRef = useRef<Promise<void> | null>(null)
+
+  const scrollToSelectedCard = () => {
+    const list = libraryListRef.current
+    if (!list) return
+    list.scrollTo({
+      top: 0,
+      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+    })
+  }
+
+  useLayoutEffect(() => {
+    if (libraryListRef.current) libraryListRef.current.scrollTop = 0
+  }, [query, selectedCategory, favoritesOnly])
+
+  useEffect(() => {
+    try { localStorage.setItem(FAVORITES_KEY, JSON.stringify(favoriteIds)) } catch { /* Storage may be unavailable. */ }
+  }, [favoriteIds])
+
+  useEffect(() => {
+    if (!query.trim()) return
+    let cancelled = false
+    const timer = window.setTimeout(() => {
+      setSearchLoading(true)
+      searchLoadRef.current ??= ensureAllCatalogDuasLoaded()
+      void searchLoadRef.current.then(
+        () => { searchLoadRef.current = null; if (!cancelled) setSearchLoading(false) },
+        () => { searchLoadRef.current = null; if (!cancelled) setSearchLoading(false) },
+      )
+    }, 250)
+    return () => {
+      cancelled = true
+      window.clearTimeout(timer)
+    }
+  }, [query, ensureAllCatalogDuasLoaded])
+
+  const toggleFavorite = (id: string) => {
+    setFavoriteIds((current) => current.includes(id) ? current.filter((item) => item !== id) : [...current, id])
+  }
+
+  const updateQuery = (value: string) => {
+    setQuery(value)
+    if (!value.trim()) setSearchLoading(false)
+  }
 
   const customDuasCount = useMemo(
     () => duas.filter((dua) => dua.isCustom).length,
@@ -101,9 +161,23 @@ export function LibrarySidebar({
     return map
   }, [mediaLibrary])
 
+  const normalizedQuery = normalizeSearchText(query)
+  const hasSearch = Boolean(normalizedQuery)
+  const searchIndex = useMemo(() => {
+    if (!hasSearch) return null
+    return new Map(duas.map((dua) => {
+      const text = normalizeSearchText([
+        dua.title, dua.subtitle ?? '', ...dua.verses.flatMap((verse) => [verse.arabic, verse.persian ?? '']),
+      ].join(' '))
+      return [dua.id, { text, compact: text.replace(/\s/g, '') }]
+    }))
+    // The index is only needed while searching.
+  }, [duas, hasSearch])
+
   const filteredDuas = useMemo(() => {
-    const normalizedQuery = normalizeSearchText(query)
+    const words = normalizedQuery.split(' ').filter(Boolean)
     return duas.filter((dua) => {
+      if (favoritesOnly && !favoriteIds.includes(dua.id)) return false
       if (selectedCategory !== 'all') {
         const matchesQadrAlias =
           selectedCategory === 'qadr' && dua.id === 'dua-jawshan-kabir'
@@ -111,20 +185,20 @@ export function LibrarySidebar({
           return false
         }
       }
-      if (!normalizedQuery) return true
-      if (normalizeSearchText(dua.title).includes(normalizedQuery)) return true
-      if (dua.subtitle && normalizeSearchText(dua.subtitle).includes(normalizedQuery)) {
-        return true
-      }
-      return dua.verses.some(
-        (verse) =>
-          normalizeSearchText(verse.arabic).includes(normalizedQuery) ||
-          (verse.persian
-            ? normalizeSearchText(verse.persian).includes(normalizedQuery)
-            : false),
-      )
+      if (!words.length) return true
+      const indexed = searchIndex?.get(dua.id)
+      return Boolean(indexed && words.every((word) => indexed.text.includes(word) || indexed.compact.includes(word)))
     })
-  }, [duas, query, selectedCategory])
+  }, [duas, normalizedQuery, searchIndex, selectedCategory, favoritesOnly, favoriteIds])
+
+  const selectedCardIsListed = filteredDuas.some((dua) => dua.id === activeDuaId)
+  const displayedDuas = useMemo(() => {
+    const selected = filteredDuas.find((dua) => dua.id === activeDuaId)
+    return selected ? [selected, ...filteredDuas.filter((dua) => dua.id !== activeDuaId)] : filteredDuas
+  }, [filteredDuas, activeDuaId])
+  useLayoutEffect(() => {
+    if (tab === 'library' && selectedCardIsListed) scrollToSelectedCard()
+  }, [activeDuaId, tab, selectedCardIsListed])
 
   const handleQueueDua = (dua: Dua) => {
     addToPlaylist(dua.id)
@@ -268,20 +342,17 @@ export function LibrarySidebar({
                 type="text"
                 value={query}
                 onChange={(event) => {
-                  const nextValue = event.target.value
-                  setQuery(nextValue)
-                  if (nextValue.trim()) {
-                    void ensureAllCatalogDuasLoaded()
-                  }
+                  updateQuery(event.target.value)
                 }}
-                placeholder="جستجو در عنوان یا فرازها..."
-                className="w-full rounded-lg border border-slate-700/80 bg-slate-950/80 py-1.5 pr-8 pl-7 text-xs text-slate-100 placeholder:text-slate-500 focus:border-amber-500/60 focus:outline-none"
+                aria-label="جست‌وجو در نام و متن دعاها"
+                placeholder="نام یا بخشی از متن دعا..."
+                className="w-full rounded-lg border border-slate-700/80 bg-slate-950/80 py-2 pr-8 pl-7 text-sm text-slate-100 placeholder:text-slate-500 focus:border-amber-500/60 focus:outline-none"
               />
               {query && (
                 <button
                   type="button"
                   aria-label="پاک کردن جستجو"
-                  onClick={() => setQuery('')}
+                  onClick={() => updateQuery('')}
                   className="absolute top-1/2 left-2 -translate-y-1/2 rounded p-0.5 text-slate-400 hover:bg-slate-800 hover:text-white"
                 >
                   <X className="h-3 w-3" />
@@ -289,15 +360,21 @@ export function LibrarySidebar({
               )}
             </div>
 
+            {searchLoading && query && <p className="mt-1 text-xs text-slate-400" role="status">در حال جست‌وجو در متن دعاها...</p>}
+
             <div className="mt-2.5 flex flex-wrap gap-1">
+              <button type="button" aria-pressed={favoritesOnly} onClick={() => setFavoritesOnly(!favoritesOnly)} className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-semibold ${favoritesOnly ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 text-amber-300 hover:bg-slate-700'}`}>
+                <Star className={`h-3.5 w-3.5 ${favoritesOnly ? 'fill-current' : ''}`} /> علاقه‌مندی‌ها
+              </button>
               {CATEGORIES.map((category) => {
                 const active = selectedCategory === category
                 return (
                   <button
                     key={category}
                     type="button"
+                    aria-pressed={active}
                     onClick={() => setSelectedCategory(category)}
-                    className={`rounded-md px-2 py-0.5 text-[11px] font-medium transition ${
+                    className={`rounded-md px-2 py-1 text-xs font-medium transition ${
                       active
                         ? 'bg-amber-500 text-slate-950'
                         : 'bg-slate-800/80 text-slate-400 hover:bg-slate-800 hover:text-slate-200'
@@ -316,25 +393,20 @@ export function LibrarySidebar({
             </div>
           )}
 
-          <div className="flex-1 space-y-1.5 overflow-y-auto p-2.5">
+          <div ref={libraryListRef} className="min-h-0 flex-1 space-y-1.5 overflow-y-auto p-2.5">
             {filteredDuas.length === 0 ? (
               <div className="rounded-xl border border-dashed border-slate-800 p-6 text-center text-xs text-slate-500">
-                موردی پیدا نشد.
+                {favoritesOnly ? 'علاقه‌مندی مطابق فیلتر پیدا نشد.' : 'موردی پیدا نشد.'}
               </div>
             ) : (
-              filteredDuas.map((dua) => {
+              displayedDuas.map((dua) => {
                 const isSelected = dua.id === activeDuaId
                 return (
                   <div
                     key={dua.id}
-                    role="button"
-                    tabIndex={0}
-                    onClick={() => selectDua(dua.id)}
-                    onKeyDown={(event) => {
-                      if (event.key === 'Enter' || event.key === ' ') {
-                        event.preventDefault()
-                        selectDua(dua.id)
-                      }
+                    onClick={() => {
+                      if (isSelected) scrollToSelectedCard()
+                      else selectDua(dua.id)
                     }}
                     className={`group relative cursor-pointer rounded-xl border p-2.5 transition ${
                       isSelected
@@ -346,7 +418,7 @@ export function LibrarySidebar({
                       <div className="min-w-0">
                         <div className="flex items-center gap-1.5">
                           <h3
-                            className={`truncate text-sm font-bold ${
+                            className={`text-sm leading-6 font-bold ${
                               isSelected ? 'text-amber-300' : 'text-slate-100'
                             }`}
                           >
@@ -358,24 +430,34 @@ export function LibrarySidebar({
                             </span>
                           )}
                         </div>
-                        {dua.subtitle && (
-                          <p className="mt-0.5 truncate text-[11px] text-slate-400">
-                            {dua.subtitle}
-                          </p>
-                        )}
                       </div>
-                      <div className="flex shrink-0 items-center gap-0.5 opacity-0 transition focus-within:opacity-100 group-hover:opacity-100 pointer-coarse:opacity-100">
+                      <div className="flex shrink-0 items-center gap-0.5">
+                        <button type="button" aria-label={favoriteIds.includes(dua.id) ? 'حذف از علاقه‌مندی‌ها' : 'افزودن به علاقه‌مندی‌ها'} aria-pressed={favoriteIds.includes(dua.id)} title="علاقه‌مندی" onClick={(event) => { event.stopPropagation(); toggleFavorite(dua.id) }} className={`rounded-md p-1.5 hover:bg-amber-500/15 ${favoriteIds.includes(dua.id) ? 'text-amber-300' : 'text-slate-400'}`}>
+                          <Star className={`h-4 w-4 ${favoriteIds.includes(dua.id) ? 'fill-current' : ''}`} />
+                        </button>
                         <button
                           type="button"
                           title="افزودن به صف مراسم"
+                          aria-label={`افزودن ${dua.title} به صف مراسم`}
                           onClick={(event) => {
                             event.stopPropagation()
                             handleQueueDua(dua)
                           }}
-                          className="rounded-md p-1 text-slate-400 hover:bg-emerald-500/20 hover:text-emerald-300"
+                          className="rounded-md p-1.5 text-emerald-300 hover:bg-emerald-500/20"
                         >
                           <ListPlus className="h-3.5 w-3.5" />
                         </button>
+                      </div>
+                    </div>
+
+                    <div className="mt-2 flex flex-wrap items-center justify-between gap-1 text-xs text-slate-400">
+                      <div className="flex items-center gap-1.5">
+                        <span>{CATEGORY_LABELS[dua.category] ?? 'دعا'}</span>
+                        <span>·</span>
+                        <span className="tabular-nums">{dua.isLoaded || !dua.verseCount ? dua.verses.length : dua.verseCount} فراز</span>
+                      </div>
+                      <div className="flex items-center gap-1">
+                        <div className="flex items-center gap-0.5">
                         {dua.isCustom ? (
                           <>
                             <button
@@ -414,21 +496,11 @@ export function LibrarySidebar({
                             <Copy className="h-3.5 w-3.5" />
                           </button>
                         )}
+                        </div>
+                        <button type="button" aria-pressed={isSelected} onClick={(event) => { event.stopPropagation(); if (isSelected) scrollToSelectedCard(); else selectDua(dua.id) }} className={`rounded-full px-2 py-1 text-xs font-bold ${isSelected ? 'bg-amber-500/20 text-amber-300' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}`}>
+                          {isSelected ? 'انتخاب‌شده' : 'انتخاب'}
+                        </button>
                       </div>
-                    </div>
-
-                    <div className="mt-2 flex items-center justify-between text-[11px] text-slate-500">
-                      <div className="flex items-center gap-1.5">
-                        <span>{CATEGORY_LABELS[dua.category] ?? 'دعا'}</span>
-                        {dua.layoutMode === 'couplet' && (
-                          <span className="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] text-slate-400">
-                            دو مصراعی
-                          </span>
-                        )}
-                      </div>
-                      <span className="tabular-nums">
-                        {dua.isLoaded || !dua.verseCount ? dua.verses.length : dua.verseCount} فراز
-                      </span>
                     </div>
                   </div>
                 )

@@ -25,7 +25,7 @@ export function PWAInstallButton() {
         className="inline-flex items-center gap-1.5 rounded-xl border border-amber-500/40 bg-amber-500/10 px-2.5 py-1.5 text-xs font-bold text-amber-300 transition hover:bg-amber-500/20"
       >
         <Download className="h-3.5 w-3.5" />
-        <span className="hidden xl:inline">نصب برنامه</span>
+        <span>نصب برنامه</span>
       </button>
 
       {showIOSGuide && (

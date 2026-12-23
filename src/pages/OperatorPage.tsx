@@ -140,8 +140,26 @@ export function OperatorPage() {
   const [popupBlocked, setPopupBlocked] = useState(false)
   const [copiedLink, setCopiedLink] = useState(false)
   const [quickMediaOpen, setQuickMediaOpen] = useState(false)
+  const [toolsMenuOpen, setToolsMenuOpen] = useState(false)
+  const toolsMenuRef = useRef<HTMLDivElement | null>(null)
   const verseSearchInputRef = useRef<HTMLInputElement | null>(null)
   const quickMediaRef = useRef<HTMLDivElement | null>(null)
+
+  useEffect(() => {
+    if (!toolsMenuOpen) return
+    const handlePointerDown = (event: MouseEvent) => {
+      if (!toolsMenuRef.current?.contains(event.target as Node)) setToolsMenuOpen(false)
+    }
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setToolsMenuOpen(false)
+    }
+    window.addEventListener('mousedown', handlePointerDown)
+    window.addEventListener('keydown', handleKeyDown)
+    return () => {
+      window.removeEventListener('mousedown', handlePointerDown)
+      window.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [toolsMenuOpen])
 
   useEffect(() => {
     void initDatabase()
@@ -278,7 +296,7 @@ export function OperatorPage() {
 
   return (
     <div dir="rtl" className="flex h-screen flex-col overflow-hidden bg-slate-950 text-slate-100">
-      <header className="flex h-13 shrink-0 items-center justify-between gap-2 border-b border-slate-800/90 bg-slate-900/95 px-3 max-[450px]:h-auto max-[450px]:flex-wrap max-[450px]:py-2 sm:h-14 sm:px-4">
+      <header className="relative z-30 flex shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-slate-800/90 bg-slate-900/95 px-3 py-2 sm:px-4 lg:min-h-[60px] lg:flex-nowrap">
         <div className="flex min-w-0 items-center gap-2.5">
           <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-amber-500/15 ring-1 ring-amber-500/40 sm:h-9 sm:w-9">
             <BrandLogo className="h-5 w-5 sm:h-6 sm:w-6" />
@@ -287,7 +305,7 @@ export function OperatorPage() {
             <h1 className="truncate text-sm font-extrabold tracking-tight text-white sm:text-base">
               سراج
             </h1>
-            <div className="hidden items-center gap-1.5 text-[10px] sm:flex">
+            <div className="flex items-center gap-1.5 text-xs">
               <span
                 className={`h-1.5 w-1.5 rounded-full ${
                   projectorConnected
@@ -302,22 +320,23 @@ export function OperatorPage() {
           </div>
         </div>
 
-        <div className="flex items-center rounded-xl border border-slate-800 bg-slate-950/85 p-1 max-[450px]:order-3 max-[450px]:w-full max-[450px]:justify-center">
+        <div className="order-3 flex w-full items-center justify-center gap-1 rounded-xl border border-slate-800 bg-slate-950/85 p-1 lg:order-none lg:w-auto">
           <button
             type="button"
             title="پخش زنده ادعیه"
             onClick={() => setDisplayMode('live')}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs font-bold transition sm:px-2.5 ${
+            aria-pressed={displayMode === 'live'}
+            className={`inline-flex min-h-9 items-center gap-1.5 rounded-lg px-2.5 py-1 text-sm font-bold transition ${
               displayMode === 'live'
                 ? 'bg-emerald-500/20 text-emerald-300'
                 : 'text-slate-400 hover:text-slate-200'
             }`}
           >
             <Radio className="h-3.5 w-3.5" />
-            <span className="hidden md:inline">پخش زنده</span>
+            <span>پخش زنده</span>
           </button>
 
-          <div ref={quickMediaRef} className="relative">
+          <div ref={quickMediaRef} className="lg:relative">
             <div
               className={`inline-flex items-center overflow-hidden rounded-lg text-xs font-bold transition ${
                 displayMode === 'media'
@@ -340,10 +359,10 @@ export function OperatorPage() {
                     setQuickMediaOpen(false)
                   }
                 }}
-                className="inline-flex items-center gap-1 px-2 py-1 transition hover:bg-black/10"
+                className="inline-flex min-h-9 items-center gap-1 px-2.5 py-1 text-sm transition hover:bg-black/10"
               >
                 <MonitorPlay className="h-3.5 w-3.5" />
-                <span className="hidden md:inline">
+                  <span>
                   {displayMode === 'media' ? 'مدیا (فعال)' : 'مدیا'}
                 </span>
               </button>
@@ -365,7 +384,7 @@ export function OperatorPage() {
             </div>
 
             {quickMediaOpen && (
-              <div className="fixed inset-x-3 top-14 z-50 rounded-2xl border border-slate-700/90 bg-slate-900/95 p-2.5 shadow-2xl backdrop-blur-md sm:absolute sm:inset-x-auto sm:left-0 sm:top-full sm:mt-2 sm:w-72">
+              <div className="absolute inset-x-3 top-full z-50 mt-2 rounded-2xl border border-slate-700/90 bg-slate-900/95 p-2.5 shadow-2xl backdrop-blur-md lg:left-0 lg:right-auto lg:w-72">
                 <div className="mb-2 flex items-center justify-between border-b border-slate-800 pb-1.5">
                   <span className="text-[11px] font-bold text-slate-200">
                     دسترسی سریع مدیا (کلید M)
@@ -483,47 +502,60 @@ export function OperatorPage() {
             type="button"
             title="حالت انتظار / لوگو (کلید L)"
             onClick={toggleStandby}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs font-bold transition sm:px-2.5 ${
+            aria-pressed={displayMode === 'standby'}
+            className={`inline-flex min-h-9 items-center gap-1.5 rounded-lg px-2.5 py-1 text-sm font-bold transition ${
               displayMode === 'standby'
                 ? 'bg-sky-500 text-slate-950'
                 : 'text-slate-300 hover:bg-slate-800/80'
             }`}
           >
             <Sparkles className="h-3.5 w-3.5" />
-            <span className="hidden md:inline">انتظار</span>
+            <span>انتظار</span>
           </button>
 
           <button
             type="button"
             title="صفحه سیاه (کلید B)"
             onClick={toggleBlackout}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs font-bold transition sm:px-2.5 ${
+            aria-pressed={displayMode === 'blackout'}
+            className={`inline-flex min-h-9 items-center gap-1.5 rounded-lg border px-2.5 py-1 text-sm font-bold transition ${
               displayMode === 'blackout'
-                ? 'bg-rose-500 text-white shadow-sm shadow-rose-500/40'
-                : 'text-slate-300 hover:bg-slate-800/80'
+                ? 'border-rose-500 bg-rose-500 text-white shadow-sm shadow-rose-500/40'
+                : 'border-rose-500/40 text-rose-300 hover:bg-rose-500/15'
             }`}
           >
             <EyeOff className="h-3.5 w-3.5" />
-            <span className="hidden md:inline">سیاه</span>
+            <span>سیاه</span>
           </button>
         </div>
 
-        <div className="flex items-center gap-1.5 sm:gap-2">
-          <button type="button" onClick={() => setIsToolsOpen(true)} aria-label="ابزار مراسم" title="جست‌وجو، تمرین و ابزار مراسم" className="rounded-xl border border-amber-500 bg-slate-900 px-2 py-2 text-xs font-bold text-amber-300">ابزار مراسم</button>
-          <button type="button" onClick={() => setIsHelpOpen(true)} aria-label="باز کردن راهنما" title="راهنمای استفاده از سراج" className="inline-flex shrink-0 items-center justify-center rounded-xl border border-slate-700 bg-slate-900 p-2 text-sky-300 transition hover:border-sky-500/60 hover:text-sky-200 focus-visible:outline-2 focus-visible:outline-amber-400">
-            <Info className="h-4 w-4" />
-          </button>
-          <button type="button" onClick={() => setIsQuizOpen(true)} aria-label="کنترل مسابقه" title="مسابقه جشن علوی" className={`inline-flex shrink-0 items-center gap-1 rounded-xl border px-2 py-1.5 text-xs font-bold ${displayMode === 'quiz' ? 'border-emerald-500 bg-emerald-500/20 text-emerald-200' : 'border-slate-700 bg-slate-900 text-amber-300'}`}>
-            <CircleHelp className="h-4 w-4" /><span className="hidden xl:inline">مسابقه</span>
-          </button>
-          <WakeLockToggle />
-          <PWAInstallButton />
+        <div className="flex items-center gap-2">
+          <div ref={toolsMenuRef} className="relative">
+            <button type="button" aria-expanded={toolsMenuOpen} aria-controls="ceremony-menu" onClick={() => setToolsMenuOpen(!toolsMenuOpen)} className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-900 px-2.5 text-sm font-bold text-slate-200 transition hover:border-slate-500">
+              <SlidersHorizontal className="h-4 w-4" />
+              <span>ابزار مراسم</span>
+              <ChevronDown className={`h-4 w-4 transition-transform ${toolsMenuOpen ? 'rotate-180' : ''}`} />
+            </button>
+              <div id="ceremony-menu" className={`absolute left-0 top-full z-50 mt-2 w-56 flex-col items-stretch gap-1 rounded-xl border border-slate-700 bg-slate-900 p-2 shadow-xl [&_button]:justify-start ${toolsMenuOpen ? 'flex' : 'hidden'}`}>
+                <button type="button" onClick={() => { setIsToolsOpen(true); setToolsMenuOpen(false) }} className="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-slate-200 hover:bg-slate-800">
+                  <SlidersHorizontal className="h-4 w-4" /> ابزار و تمرین مراسم
+                </button>
+                <button type="button" onClick={() => { setIsQuizOpen(true); setToolsMenuOpen(false) }} className={`inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm hover:bg-slate-800 ${displayMode === 'quiz' ? 'text-emerald-300' : 'text-slate-200'}`}>
+                  <CircleHelp className="h-4 w-4" /> مسابقه
+                </button>
+                <button type="button" onClick={() => { setIsHelpOpen(true); setToolsMenuOpen(false) }} className="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-slate-200 hover:bg-slate-800">
+                  <Info className="h-4 w-4" /> راهنمای سراج
+                </button>
+                <WakeLockToggle />
+                <PWAInstallButton />
+              </div>
+          </div>
 
           <button
             type="button"
             title="باز کردن پنجره پروژکتور"
             onClick={handleOpenProjector}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-amber-500 px-2.5 py-1.5 text-xs font-extrabold text-slate-950 shadow-sm shadow-amber-500/20 transition hover:bg-amber-400 sm:px-3"
+            className="inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-amber-500 px-3 py-1.5 text-sm font-extrabold text-slate-950 shadow-sm shadow-amber-500/20 transition hover:bg-amber-400"
           >
             <span
               className={`h-2 w-2 rounded-full sm:hidden ${
@@ -531,7 +563,7 @@ export function OperatorPage() {
               }`}
             />
             <Monitor className="h-3.5 w-3.5" />
-            <span className="hidden sm:inline">خروجی پروژکتور</span>
+            <span>باز کردن پروژکتور</span>
             <ExternalLink className="hidden h-3 w-3 opacity-80 sm:inline" />
           </button>
         </div>
@@ -798,7 +830,7 @@ export function OperatorPage() {
         </div>
       )}
 
-      <main className="grid min-h-0 flex-1 grid-cols-1 grid-rows-1 lg:grid-cols-[260px_minmax(0,1fr)_320px] xl:grid-cols-[280px_minmax(0,1fr)_360px]">
+      <main className="grid min-h-0 flex-1 grid-cols-1 grid-rows-1 lg:grid-cols-[260px_minmax(0,1fr)_360px] xl:grid-cols-[280px_minmax(0,1fr)_400px]">
         <div
           className={`min-h-0 lg:block ${
             mobileTab === 'library' ? 'block' : 'hidden'
